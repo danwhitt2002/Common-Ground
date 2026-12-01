@@ -293,6 +293,7 @@ const TRANSLATIONS = {
       stats: {
         capacity: "Max people per event",
         nextEvent: "Next Event",
+        noUpcoming: "Coming soon",
         founding: "Founding Member passes remaining",
         price: "Price per event",
       },
@@ -374,6 +375,7 @@ const TRANSLATIONS = {
       heading: "Select Your Event",
       lede: "Pick the date you're coming to.",
       continueOne: "Continue →",
+      noneAvailable: "No events on sale right now — check back soon!",
       monthlyLink: "Or get a Grounds Pass — premium access, no dates needed →",
       foundingLink: "Or become a Founding Member — lifetime access, no dates needed →",
       selectedDatesLabel: "Your date: {dates}",
@@ -459,6 +461,7 @@ const TRANSLATIONS = {
       stats: {
         capacity: "Máximo de pessoas por evento",
         nextEvent: "Próximo Evento",
+        noUpcoming: "Em breve",
         founding: "Passes de Membro Fundador restantes",
         price: "Preço por evento",
       },
@@ -540,6 +543,7 @@ const TRANSLATIONS = {
       heading: "Escolha Seu Evento",
       lede: "Escolha a data em que você vai participar.",
       continueOne: "Continuar →",
+      noneAvailable: "Nenhum evento à venda no momento — volte em breve!",
       monthlyLink: "Ou garanta um Grounds Pass — acesso premium, sem datas necessárias →",
       foundingLink: "Ou torne-se Membro Fundador — acesso vitalício, sem datas necessárias →",
       selectedDatesLabel: "Sua data: {dates}",
@@ -625,6 +629,7 @@ const TRANSLATIONS = {
       stats: {
         capacity: "Máximo de personas por evento",
         nextEvent: "Próximo Evento",
+        noUpcoming: "Próximamente",
         founding: "Pases de Miembro Fundador restantes",
         price: "Precio por evento",
       },
@@ -706,6 +711,7 @@ const TRANSLATIONS = {
       heading: "Elige Tu Evento",
       lede: "Elige la fecha a la que vas a asistir.",
       continueOne: "Continuar →",
+      noneAvailable: "No hay eventos a la venta en este momento — ¡vuelve pronto!",
       monthlyLink: "O consigue un Grounds Pass — acceso premium, sin fechas necesarias →",
       foundingLink: "O conviértete en Miembro Fundador — acceso de por vida, sin fechas necesarias →",
       selectedDatesLabel: "Tu fecha: {dates}",
@@ -860,7 +866,18 @@ const compactMonths = {
 function renderNextEventStat() {
   const el = document.getElementById("next-event-date");
   const nextEvent = EVENTS_CONFIG.events[0];
-  if (!el || !nextEvent) return;
+
+  // No events on sale right now — buying a single-event ticket makes no
+  // sense without one, so hide that half of the landing CTA (Grounds Pass/
+  // Founding Member aren't date-tied, so they're unaffected).
+  const buyTicketCol = document.getElementById("buy-ticket-col");
+  if (buyTicketCol) buyTicketCol.hidden = !nextEvent;
+
+  if (!el) return;
+  if (!nextEvent) {
+    el.textContent = t("landing.stats.noUpcoming");
+    return;
+  }
   const [y, m, d] = nextEvent.date.split("-").map(Number);
   const months = compactMonths[state.lang] || compactMonths.en;
   el.textContent = `${d} ${months[m - 1]}`;
@@ -932,6 +949,17 @@ function renderSelectEventScreen() {
   const formatter = new Intl.DateTimeFormat(t("selectEvent.locale"), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const listEl = document.getElementById("select-event-list");
   listEl.innerHTML = "";
+
+  // Nothing on sale right now — explain that instead of showing a blank
+  // list with a continue button that can never un-disable.
+  if (EVENTS_CONFIG.events.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "lede";
+    empty.textContent = t("selectEvent.noneAvailable");
+    listEl.appendChild(empty);
+    document.getElementById("select-event-continue").disabled = true;
+    return;
+  }
 
   const ul = document.createElement("ul");
   ul.className = "events-cards featured";
