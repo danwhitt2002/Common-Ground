@@ -37,9 +37,35 @@
 //   events.html, which is never cropped. Useful when the default center
 //   crop lands on a blank or busy area (e.g. "top", "25% 20%"). Defaults
 //   to "center" if omitted.
+// - `dayOptions` (optional) — for a multi-day event sold as separate days
+//   or a package deal, sharing one poster/listing (so there's only one
+//   card to pick on events.html/select-event, same as any other event).
+//   Selecting this event in the application flow inserts an extra
+//   "which day(s)?" step (script.js's day-select screen) before contact,
+//   and whichever option is picked there drives the price/QR codes shown
+//   on the payment screen instead of CONFIG.price. Each entry is
+//   { id, label, price, gbp, pixQr, wiseQr } — `label` is a plain string
+//   (shown as-is, not translated, same as `title` above); `price`/`gbp`
+//   follow the same format as CONFIG.price/gbpAmount; `pixQr`/`wiseQr`
+//   point at that option's own pre-generated QR pair (see CONFIG.pixKey's
+//   comment in script.js for how to regenerate one for a new amount).
+//   Omit `dayOptions` entirely for a normal single-price event — it skips
+//   straight to contact, same as before.
 // ---------------------------------------------------------------------------
 const EVENTS_CONFIG = {
-  events: [],
+  events: [
+    {
+      date: "2026-12-12",
+      location: "Beach in Rio de Janeiro — exact spot TBC",
+      tag: "From R$40",
+      title: "Common Ground on the Beach\nYoga + Strength Training Weekend",
+      dayOptions: [
+        { id: "saturday", label: "Saturday · Yoga on the Beach", price: "R$40", gbp: 6, pixQr: "assets/pix-qr-beach-single.png", wiseQr: "assets/wise-qr-beach-single.png" },
+        { id: "sunday", label: "Sunday · Strength Training", price: "R$40", gbp: 6, pixQr: "assets/pix-qr-beach-single.png", wiseQr: "assets/wise-qr-beach-single.png" },
+        { id: "weekend", label: "Both Days · Weekend Package", price: "R$60", gbp: 9, pixQr: "assets/pix-qr-beach-weekend.png", wiseQr: "assets/wise-qr-beach-weekend.png" },
+      ],
+    },
+  ],
   pastEvents: [
     { date: "2026-11-28", time: "8pm", location: "blue by MORE", title: "Common Ground x blue by MORE\nFIND YOUR MATCH: SPEED DATING + FRIENDING", image: "assets/events/find-your-match.jpg" },
     { date: "2026-11-01", location: "Quiosque Dumaré/Casa Fuego, Copacabana", title: "Common Ground x Track & Field\nWellness Morning: COMMON GROUND ON THE BEACH", image: "assets/events/wellness-morning.jpg" },

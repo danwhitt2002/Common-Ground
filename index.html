@@ -222,6 +222,21 @@ In a world where everything is online, people are craving community and real hum
       <a class="link-secondary" href="#" id="select-event-founding-link" data-i18n="selectEvent.foundingLink">Or become a Founding Member — lifetime access, no dates needed →</a>
     </section>
 
+    <!-- DAY SELECT — only shown when the picked event defines dayOptions in
+         events-data.js (e.g. a weekend event sold as separate days or a
+         package deal sharing one poster/listing) — picking one here decides
+         the price/QR shown on the payment screen. Events without dayOptions
+         skip this screen entirely, going straight from select-event to
+         contact (see select-event-continue in script.js). -->
+    <section class="screen" data-screen="day-select">
+      <button class="back-link" id="day-select-back-btn" type="button" data-i18n="daySelect.back">← Back</button>
+      <p class="eyebrow" data-i18n="daySelect.eyebrow">Almost There</p>
+      <h2 class="display" data-i18n="daySelect.heading">Which Day(s) Are You In For?</h2>
+      <p class="lede" data-i18n="daySelect.lede">Pick a single day, or save with the weekend package.</p>
+      <div id="day-select-list"></div>
+      <button class="btn-primary" id="day-select-continue" type="button" disabled data-i18n="daySelect.continueOne">Continue →</button>
+    </section>
+
     <!-- APPROVED (the real ending — reached right after applying, straight to payment; also reachable directly via a link — see README) -->
     <section class="screen" data-screen="approved">
       <button class="back-link" id="approved-back-btn" type="button" data-i18n="approved.backToSelectEvent">← Select Your Event</button>

@@ -1270,6 +1270,7 @@ button.back-link {
 .screen[data-screen="question"] .back-link,
 .screen[data-screen="contact"] .back-link,
 .screen[data-screen="select-event"] .back-link,
+.screen[data-screen="day-select"] .back-link,
 .screen[data-screen="approved"] .back-link {
   align-self: flex-start;
   margin-bottom: 20px;
@@ -1526,9 +1527,11 @@ button.back-link {
 }
 
 /* Select-your-event(s) step — same card look as events.html, but tappable */
-.screen[data-screen="select-event"] .lede { margin-bottom: 20px; }
+.screen[data-screen="select-event"] .lede,
+.screen[data-screen="day-select"] .lede { margin-bottom: 20px; }
 
-#select-event-list {
+#select-event-list,
+#day-select-list {
   width: 100%;
   margin-bottom: 16px;
 }
@@ -1576,7 +1579,8 @@ button.back-link {
 
 .event-card-select:not(.is-selected) .event-card-check { color: transparent; }
 
-#select-event-continue[disabled] {
+#select-event-continue[disabled],
+#day-select-continue[disabled] {
   opacity: 0.5;
   cursor: not-allowed;
 }

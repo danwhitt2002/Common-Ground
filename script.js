@@ -382,6 +382,13 @@ const TRANSLATIONS = {
       whatsappDatesSuffix: "Date: {dates}.",
       locale: "en-GB",
     },
+    daySelect: {
+      back: "← Back",
+      eyebrow: "Almost There",
+      heading: "Which Day(s) Are You In For?",
+      lede: "Pick a single day, or save with the weekend package.",
+      continueOne: "Continue →",
+    },
     approved: {
       backToSelectEvent: "← Select Your Event",
       eyebrow: "You're In!",
@@ -549,6 +556,13 @@ const TRANSLATIONS = {
       selectedDatesLabel: "Sua data: {dates}",
       whatsappDatesSuffix: "Data: {dates}.",
       locale: "pt-BR",
+    },
+    daySelect: {
+      back: "← Voltar",
+      eyebrow: "Quase Lá",
+      heading: "Quais Dias Você Vai?",
+      lede: "Escolha um dia, ou economize com o pacote do fim de semana.",
+      continueOne: "Continuar →",
     },
     approved: {
       backToSelectEvent: "← Escolha Seu Evento",
@@ -718,6 +732,13 @@ const TRANSLATIONS = {
       whatsappDatesSuffix: "Fecha: {dates}.",
       locale: "es-ES",
     },
+    daySelect: {
+      back: "← Atrás",
+      eyebrow: "Casi Listo",
+      heading: "¿Qué Día(s) Vas?",
+      lede: "Elige un día, o ahorra con el paquete de fin de semana.",
+      continueOne: "Continuar →",
+    },
     approved: {
       backToSelectEvent: "← Elige Tu Evento",
       eyebrow: "¡Ya Estás Dentro!",
@@ -790,6 +811,7 @@ const state = {
   skippedQuestions: false, // true when "Get Your Ticket" was used — skips straight to the contact screen, bypassing the question flow entirely (Single Event Pass only; keeps the contact screen's back button from trying to render a question that was never shown)
   contact: {},
   selectedEvents: [], // holds a single "YYYY-MM-DD" date picked on the select-event screen (Single Event plan only)
+  dayOption: null, // the `id` of the chosen entry in the selected event's `dayOptions` (see events-data.js), once picked on the day-select screen — null for events without dayOptions, or before a choice is made
   appliedDiscountCode: null, // the matched key from CONFIG.discountCodes (e.g. "COMMONGROUND30") once successfully applied on the payment screen, else null
 };
 
@@ -923,7 +945,8 @@ function renderWhatsappBtn() {
   const methodLabel = t(`approved.paymentMethods.${state.paymentMethod}`);
   const paidVia = t("approved.paidViaSuffix").replace("{method}", methodLabel);
   let message = t("whatsappMessage")[state.plan] + paidVia;
-  const datesLabel = state.plan === "single" ? formatSelectedDatesForSub() : null;
+  const dayOption = getSelectedDayOption();
+  const datesLabel = state.plan === "single" ? (dayOption ? dayOption.label : formatSelectedDatesForSub()) : null;
   if (datesLabel) {
     message += " " + t("selectEvent.whatsappDatesSuffix").replace("{dates}", datesLabel);
   }
@@ -1010,6 +1033,9 @@ function renderSelectEventScreen() {
 
     const select = () => {
       state.selectedEvents = [event.date];
+      // A fresh pick invalidates whatever day-option was chosen for a
+      // previously-selected event (if any) — re-picked on day-select below.
+      state.dayOption = null;
       renderSelectEventScreen();
     };
     li.addEventListener("click", select);
@@ -1028,17 +1054,110 @@ function renderSelectEventScreen() {
   document.getElementById("select-event-continue").disabled = state.selectedEvents.length === 0;
 }
 
+// Looks up the full event object (date, title, dayOptions, etc.) for
+// whichever date is currently picked on the select-event screen.
+function getSelectedEventConfig() {
+  return EVENTS_CONFIG.events.find((e) => e.date === state.selectedEvents[0]);
+}
+
+// The specific dayOptions entry picked on the day-select screen (see
+// state.dayOption), resolved against the currently-selected event — null for
+// events without dayOptions, or before a choice is made there.
+function getSelectedDayOption() {
+  const event = getSelectedEventConfig();
+  if (!event || !event.dayOptions || !state.dayOption) return null;
+  return event.dayOptions.find((o) => o.id === state.dayOption) || null;
+}
+
 document.getElementById("select-event-continue").addEventListener("click", () => {
   if (state.selectedEvents.length === 0) return;
   state.plan = "single";
+  const event = getSelectedEventConfig();
+  if (event && event.dayOptions) {
+    renderDaySelectScreen();
+    showScreen("day-select");
+    return;
+  }
   prefillContact();
   showScreen("contact");
+});
+
+// ---------------------------------------------------------------------------
+// Day select — an extra step for events sold as separate days or a weekend
+// package (see events-data.js's dayOptions) sharing one poster/listing. Only
+// reached for events that define dayOptions (see select-event-continue
+// above) — everything else skips straight from select-event to contact.
+// ---------------------------------------------------------------------------
+function renderDaySelectScreen() {
+  const event = getSelectedEventConfig();
+  const listEl = document.getElementById("day-select-list");
+  listEl.innerHTML = "";
+  if (!event || !event.dayOptions) return;
+
+  const ul = document.createElement("ul");
+  ul.className = "events-cards featured";
+
+  event.dayOptions.forEach((opt) => {
+    const isSelected = state.dayOption === opt.id;
+
+    const li = document.createElement("li");
+    li.className = "event-card featured event-card-select" + (isSelected ? " is-selected" : "");
+    li.setAttribute("role", "radio");
+    li.setAttribute("aria-checked", String(isSelected));
+    li.tabIndex = 0;
+
+    const check = document.createElement("span");
+    check.className = "event-card-check";
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = "✓";
+    li.appendChild(check);
+
+    const titleEl = document.createElement("p");
+    titleEl.className = "event-card-title";
+    titleEl.textContent = opt.label;
+    li.appendChild(titleEl);
+
+    const priceEl = document.createElement("p");
+    priceEl.className = "event-card-date";
+    priceEl.textContent = opt.price;
+    li.appendChild(priceEl);
+
+    const select = () => {
+      state.dayOption = opt.id;
+      renderDaySelectScreen();
+    };
+    li.addEventListener("click", select);
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        select();
+      }
+    });
+
+    ul.appendChild(li);
+  });
+
+  listEl.appendChild(ul);
+
+  document.getElementById("day-select-continue").disabled = !state.dayOption;
+}
+
+document.getElementById("day-select-continue").addEventListener("click", () => {
+  if (!state.dayOption) return;
+  prefillContact();
+  showScreen("contact");
+});
+
+document.getElementById("day-select-back-btn").addEventListener("click", () => {
+  renderSelectEventScreen();
+  showScreen("select-event");
 });
 
 document.getElementById("select-event-monthly-link").addEventListener("click", (e) => {
   e.preventDefault();
   state.plan = "monthly";
   state.selectedEvents = [];
+  state.dayOption = null;
   prefillContact();
   showScreen("contact");
 });
@@ -1047,6 +1166,7 @@ document.getElementById("select-event-founding-link").addEventListener("click", 
   e.preventDefault();
   state.plan = "founding";
   state.selectedEvents = [];
+  state.dayOption = null;
   prefillContact();
   showScreen("contact");
 });
@@ -1082,12 +1202,30 @@ document.getElementById("approved-back-btn").addEventListener("click", () => {
 // since paypal.me links are meant to be tapped on the same phone rather
 // than scanned (no fixed-amount QR was set up for it).
 // ---------------------------------------------------------------------------
-const planPrices = { single: CONFIG.price, monthly: CONFIG.monthlyMembershipPrice, founding: CONFIG.foundingMemberPrice };
-const planPricesGBP = {
-  single: `£${CONFIG.gbpAmount.single}`,
-  monthly: `£${CONFIG.gbpAmount.monthly}`,
-  founding: `£${CONFIG.gbpAmount.founding}`,
-};
+// Single Event Pass price/GBP amount is usually just CONFIG.price/
+// CONFIG.gbpAmount.single — but for an event sold through the day-select
+// screen (see events-data.js's dayOptions), the picked option's own
+// price/gbp takes over instead, since different days (or the weekend
+// package) cost different amounts.
+function getSinglePrice() {
+  const dayOption = getSelectedDayOption();
+  return dayOption ? dayOption.price : CONFIG.price;
+}
+function getSingleGbp() {
+  const dayOption = getSelectedDayOption();
+  return dayOption ? dayOption.gbp : CONFIG.gbpAmount.single;
+}
+
+function getPlanPrice(plan) {
+  if (plan === "single") return getSinglePrice();
+  if (plan === "monthly") return CONFIG.monthlyMembershipPrice;
+  return CONFIG.foundingMemberPrice;
+}
+function getPlanPriceGBP(plan) {
+  if (plan === "single") return `£${getSingleGbp()}`;
+  if (plan === "monthly") return `£${CONFIG.gbpAmount.monthly}`;
+  return `£${CONFIG.gbpAmount.founding}`;
+}
 const planQrImages = {
   single: "assets/pix-qr.png",
   monthly: "assets/pix-qr-monthly.png",
@@ -1125,6 +1263,10 @@ function isFlashSaleActive() {
 // or if neither applies.
 function getActiveSingleDiscount() {
   if (state.plan !== "single") return null;
+  // A dayOptions event (see events-data.js) has its own custom per-option
+  // pricing — not discountable by a generic checkout code or the flash sale,
+  // both of which were set up around CONFIG.price.
+  if (getSelectedDayOption()) return null;
   if (state.appliedDiscountCode) {
     const code = CONFIG.discountCodes[state.appliedDiscountCode];
     if (code) return { type: "code", code: state.appliedDiscountCode, price: code.price, gbp: code.gbp };
@@ -1137,7 +1279,7 @@ function getActiveSingleDiscount() {
 
 function externalPayUrl(method, plan) {
   const discount = getActiveSingleDiscount();
-  const amount = discount ? discount.gbp : CONFIG.gbpAmount[plan];
+  const amount = discount ? discount.gbp : (plan === "single" ? getSingleGbp() : CONFIG.gbpAmount[plan]);
   if (method === "paypal") return `${CONFIG.paypalLink}/${amount}GBP`;
   return "#";
 }
@@ -1156,7 +1298,7 @@ function renderPlanCard() {
   document.getElementById("approved-price-label").textContent = t(`approved.plans.${state.plan}.label`);
   document.getElementById("approved-price").textContent = discount
     ? (isPix ? discount.price : `£${discount.gbp}`)
-    : (isPix ? planPrices[state.plan] : planPricesGBP[state.plan]);
+    : (isPix ? getPlanPrice(state.plan) : getPlanPriceGBP(state.plan));
   document.getElementById("approved-price-unit").textContent = t(`approved.plans.${state.plan}.unit`);
 
   // Show the actual date picked on the select-event screen in place of the
@@ -1164,9 +1306,13 @@ function renderPlanCard() {
   // Pass and Founding Member links both skip that screen, so they never
   // carry a date, and switching plan tabs manually after picking one
   // (e.g. to Founding Member) correctly falls back to the generic copy.
-  const datesLabel = state.plan === "single" ? formatSelectedDatesForSub() : null;
+  // A dayOptions event instead shows the picked option's own label (e.g.
+  // "Saturday · Yoga on the Beach") — plainer than formatting its date would
+  // be, and the only way to show which specific day(s) were chosen.
+  const dayOption = getSelectedDayOption();
+  const datesLabel = state.plan === "single" ? (dayOption ? dayOption.label : formatSelectedDatesForSub()) : null;
   document.getElementById("approved-price-sub").textContent = datesLabel
-    ? t("selectEvent.selectedDatesLabel").replace("{dates}", datesLabel)
+    ? (dayOption ? datesLabel : t("selectEvent.selectedDatesLabel").replace("{dates}", datesLabel))
     : t(`approved.plans.${state.plan}.sub`);
 
   const badge = document.getElementById("plan-badge");
@@ -1191,8 +1337,10 @@ function renderPlanCard() {
   document.getElementById("external-pay-card").hidden = state.paymentMethod !== "paypal";
   document.getElementById("wise-card").hidden = state.paymentMethod !== "wise";
   const qrKind = discount ? discount.type : null;
-  document.getElementById("pix-qr").src = qrKind === "code" ? discountPixQr : qrKind === "flash" ? flashSalePixQr : planQrImages[state.plan];
-  document.getElementById("wise-qr").src = qrKind === "code" ? discountWiseQr : qrKind === "flash" ? flashSaleWiseQr : wiseQrImages[state.plan];
+  const defaultPixQr = dayOption ? dayOption.pixQr : planQrImages[state.plan];
+  const defaultWiseQr = dayOption ? dayOption.wiseQr : wiseQrImages[state.plan];
+  document.getElementById("pix-qr").src = qrKind === "code" ? discountPixQr : qrKind === "flash" ? flashSalePixQr : defaultPixQr;
+  document.getElementById("wise-qr").src = qrKind === "code" ? discountWiseQr : qrKind === "flash" ? flashSaleWiseQr : defaultWiseQr;
 
   if (state.paymentMethod === "paypal") {
     const methodLabel = t(`approved.paymentMethods.${state.paymentMethod}`);
@@ -1202,11 +1350,13 @@ function renderPlanCard() {
   }
 
   // Discount code entry only makes sense for the Single Event Pass — the
-  // Grounds Pass and Founding Member prices aren't discountable. Also
-  // hidden whenever CONFIG.discountCodes is empty (no active codes right
-  // now), rather than showing a field that can never validate anything.
+  // Grounds Pass and Founding Member prices aren't discountable, and
+  // neither is a dayOptions event's own per-option pricing (see
+  // getActiveSingleDiscount). Also hidden whenever CONFIG.discountCodes is
+  // empty (no active codes right now), rather than showing a field that
+  // can never validate anything.
   const hasActiveCodes = Object.keys(CONFIG.discountCodes).length > 0;
-  document.getElementById("discount-code-row").hidden = state.plan !== "single" || !hasActiveCodes;
+  document.getElementById("discount-code-row").hidden = state.plan !== "single" || !!dayOption || !hasActiveCodes;
 
   renderWhatsappBtn();
 }
@@ -1354,14 +1504,6 @@ function applyLang(lang) {
 document.querySelectorAll(".lang-switch-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     applyLang(btn.dataset.lang);
-    // Re-render the dynamic "who at [hostel] told you" label in the new
-    // language, in case it's showing — applyLang()'s own [data-i18n] loop
-    // can't do this one, since its text is built from a template + the
-    // picked hostel's name, not a plain translation lookup. Safe to call
-    // unconditionally here (post-load, after contactForm etc. below are
-    // defined) even though applyLang() itself runs once before that, at
-    // page load, and so can't call this directly.
-    syncHostelVolunteerField();
   });
 });
 
@@ -1389,6 +1531,7 @@ document.getElementById("start-btn").addEventListener("click", () => {
   // from an earlier, abandoned ticket attempt leaks into this flow.
   state.plan = "monthly";
   state.selectedEvents = [];
+  state.dayOption = null;
   state.questionIndex = 0;
   renderQuestion();
   showScreen("question");
@@ -1402,6 +1545,7 @@ document.getElementById("start-btn").addEventListener("click", () => {
 document.getElementById("buy-ticket-btn").addEventListener("click", () => {
   state.skippedQuestions = true;
   state.answers = [];
+  state.dayOption = null;
   renderSelectEventScreen();
   showScreen("select-event");
 });
@@ -1684,12 +1828,20 @@ document.getElementById("contact-back-btn").addEventListener("click", () => {
     instagram: contactForm.instagram.value.trim(),
     hearAboutUs: contactForm.hearAboutUs.value,
   };
-  // Ticket buying goes through select-event right before this screen, so
-  // back returns there; Grounds Pass applying never does (see start-btn/
-  // advanceQuestion above), so back returns to the last question instead.
+  // Ticket buying goes through select-event (and, for a dayOptions event,
+  // day-select too) right before this screen, so back returns to whichever
+  // of those was actually shown; Grounds Pass applying never does (see
+  // start-btn/advanceQuestion above), so back returns to the last question
+  // instead.
   if (state.skippedQuestions) {
-    renderSelectEventScreen();
-    showScreen("select-event");
+    const event = getSelectedEventConfig();
+    if (event && event.dayOptions) {
+      renderDaySelectScreen();
+      showScreen("day-select");
+    } else {
+      renderSelectEventScreen();
+      showScreen("select-event");
+    }
     return;
   }
   state.questionIndex = CONFIG.questions.length - 1;
@@ -1748,11 +1900,14 @@ function runReviewSequence() {
 // Save the application (remote endpoint + local backup)
 // ---------------------------------------------------------------------------
 function submitApplication() {
+  const dayOption = getSelectedDayOption();
   const payload = {
     type: "ticket",
     submittedAt: new Date().toISOString(),
     language: state.lang,
     eventDate: state.selectedEvents[0] || "",
+    dayOption: dayOption ? dayOption.id : "",
+    dayOptionLabel: dayOption ? dayOption.label : "",
     ...state.contact,
     answers: state.answers,
   };
