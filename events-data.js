@@ -50,13 +50,16 @@
 //   "which day(s)?" step (script.js's day-select screen) before contact,
 //   and whichever option is picked there drives the price/QR codes shown
 //   on the payment screen instead of CONFIG.price. Each entry is
-//   { id, label, price, gbp, pixQr, wiseQr } — `label` is a plain string
-//   (shown as-is, not translated, same as `title` above); `price`/`gbp`
-//   follow the same format as CONFIG.price/gbpAmount; `pixQr`/`wiseQr`
-//   point at that option's own pre-generated QR pair (see CONFIG.pixKey's
-//   comment in script.js for how to regenerate one for a new amount).
-//   Omit `dayOptions` entirely for a normal single-price event — it skips
-//   straight to contact, same as before.
+//   { id, label, price, gbp, pixQr, wiseQr, savingsLabel? } — `label` is a
+//   plain string (shown as-is, not translated, same as `title` above);
+//   `price`/`gbp` follow the same format as CONFIG.price/gbpAmount;
+//   `pixQr`/`wiseQr` point at that option's own pre-generated QR pair (see
+//   CONFIG.pixKey's comment in script.js for how to regenerate one for a
+//   new amount). `savingsLabel` (optional) appends a short note after the
+//   price, e.g. "Save R$20" on a package deal that bundles cheaper than
+//   buying its days separately — omit it on any option with nothing to
+//   call out. Omit `dayOptions` entirely for a normal single-price event —
+//   it skips straight to contact, same as before.
 // ---------------------------------------------------------------------------
 const EVENTS_CONFIG = {
   events: [
@@ -70,7 +73,7 @@ const EVENTS_CONFIG = {
       dayOptions: [
         { id: "saturday", label: "Saturday · Yoga on the Beach", price: "R$40", gbp: 6, pixQr: "assets/pix-qr-beach-single.png", wiseQr: "assets/wise-qr-beach-single.png" },
         { id: "sunday", label: "Sunday · Strength Training", price: "R$40", gbp: 6, pixQr: "assets/pix-qr-beach-single.png", wiseQr: "assets/wise-qr-beach-single.png" },
-        { id: "weekend", label: "Both Days · Weekend Package", price: "R$60", gbp: 9, pixQr: "assets/pix-qr-beach-weekend.png", wiseQr: "assets/wise-qr-beach-weekend.png" },
+        { id: "weekend", label: "Both Days · Weekend Package", price: "R$60", gbp: 9, pixQr: "assets/pix-qr-beach-weekend.png", wiseQr: "assets/wise-qr-beach-weekend.png", savingsLabel: "Save R$20" },
       ],
     },
   ],
