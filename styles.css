@@ -1497,6 +1497,13 @@ button.back-link {
   color: var(--ink);
 }
 
+/* The day-select screen's price text (e.g. "R$40", "R$60") — bolder than
+   the rest of its line (the optional " · Save R$20" suffix stays regular
+   weight) so the price stands out at a glance. */
+.event-card-price-amount {
+  font-weight: 700;
+}
+
 .event-card-title {
   margin: 0;
   font-family: 'Instrument Serif', Georgia, serif;

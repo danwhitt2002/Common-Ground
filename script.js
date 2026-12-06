@@ -1104,7 +1104,11 @@ function renderDaySelectScreen() {
 
     const priceEl = document.createElement("p");
     priceEl.className = "event-card-date";
-    priceEl.textContent = opt.price + (opt.savingsLabel ? ` · ${opt.savingsLabel}` : "");
+    const priceAmount = document.createElement("span");
+    priceAmount.className = "event-card-price-amount";
+    priceAmount.textContent = opt.price;
+    priceEl.appendChild(priceAmount);
+    if (opt.savingsLabel) priceEl.append(` · ${opt.savingsLabel}`);
     li.appendChild(priceEl);
 
     const select = () => {
