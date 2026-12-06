@@ -21,6 +21,12 @@
 //   "\n" for an explicit two-line title (e.g. a co-host credit on its own
 //   line above the event name) — it wraps normally otherwise.
 // - `tag` (optional) — a short badge shown above the date, e.g. "+1 PARTY".
+// - `dateLabel` (optional) — overrides the big formatted date line entirely
+//   (which otherwise reads `date` as a single weekday + day + month, e.g.
+//   "Saturday 12 December") — plain display text, not parsed, so any
+//   wording works. Useful for a multi-day event sharing one poster/listing
+//   (see `dayOptions` below), e.g. "12 & 13 December" instead of just the
+//   first day. `time` (below) still appends after it if also set.
 // - `time` (optional) — shown after the date, e.g. "8pm" — plain display
 //   text, not parsed, so any wording works ("8pm", "8-11pm", etc.).
 // - `image` (optional) — a photo for that specific event (drop the file in
@@ -56,6 +62,7 @@ const EVENTS_CONFIG = {
   events: [
     {
       date: "2026-12-12",
+      dateLabel: "12 & 13 December",
       location: "Beach in Rio de Janeiro — exact spot TBC",
       tag: "From R$40",
       title: "COMMON GROUND ON THE BEACH\nA Weekend of Movement + Wellness",

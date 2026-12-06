@@ -1012,7 +1012,8 @@ function renderSelectEventScreen() {
     const dateEl = document.createElement("p");
     dateEl.className = "event-card-date";
     const [y, m, d] = event.date.split("-").map(Number);
-    dateEl.textContent = formatter.format(new Date(Date.UTC(y, m - 1, d))) + (event.time ? ` · ${event.time}` : "");
+    const dateText = event.dateLabel || formatter.format(new Date(Date.UTC(y, m - 1, d)));
+    dateEl.textContent = dateText + (event.time ? ` · ${event.time}` : "");
     li.appendChild(dateEl);
 
     const select = () => {
