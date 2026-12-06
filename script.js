@@ -270,7 +270,7 @@ const CONFIG = {
 const TRANSLATIONS = {
   en: {
     membershipBanner: {
-      eyebrow: "Starting January 2027",
+      eyebrow: "Starting Early 2027",
       title: "Join the Monthly Membership Waitlist →",
       desc: "All-inclusive events, early access, exclusive discounts & more.",
     },
@@ -439,7 +439,7 @@ const TRANSLATIONS = {
   },
   pt: {
     membershipBanner: {
-      eyebrow: "A partir de janeiro de 2027",
+      eyebrow: "A partir do início de 2027",
       title: "Entre na Lista de Espera da Assinatura Mensal →",
       desc: "Eventos com tudo incluído, acesso antecipado, descontos exclusivos e mais.",
     },
@@ -608,7 +608,7 @@ const TRANSLATIONS = {
   },
   es: {
     membershipBanner: {
-      eyebrow: "A partir de enero de 2027",
+      eyebrow: "A partir de principios de 2027",
       title: "Únete a la Lista de Espera de la Membresía Mensual →",
       desc: "Eventos todo incluido, acceso anticipado, descuentos exclusivos y más.",
     },
