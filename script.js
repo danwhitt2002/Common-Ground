@@ -3,11 +3,13 @@
 // ---------------------------------------------------------------------------
 const CONFIG = {
   // Single Event Pass — one specific date, picked on the select-event screen.
-  // R$35 (was R$100, until the Nov 28 speed dating/speed friending event).
-  // Update this (and regenerate assets/pix-qr.png + assets/wise-qr.png)
-  // whenever the event price changes, since those QR images each encode a
-  // fixed amount.
-  price: "R$35",
+  // R$40 (was R$35) — matches the per-day price of events sold through the
+  // day-select screen (see events-data.js's dayOptions), so there's one
+  // consistent single-event price across the board. Update this (and
+  // regenerate assets/pix-qr.png + assets/wise-qr.png, and
+  // CONFIG.gbpAmount.single) whenever the price changes, since those QR
+  // images each encode a fixed amount.
+  price: "R$40",
 
   // Flash sale — drops the Single Event Pass to R$80 (from the R$100 above)
   // until the cutoff below, then automatically reverts with no manual
@@ -107,7 +109,7 @@ const CONFIG = {
   // GBP amount for each plan, shown on the PayPal button/Wise QR and built
   // into their links. Independent from the Reais prices above — update
   // both if you ever reprice.
-  gbpAmount: { single: 5, monthly: 15, founding: 100 },
+  gbpAmount: { single: 6, monthly: 15, founding: 100 },
 
   // WhatsApp number applicants send payment proof to, digits only with
   // country code, no "+", spaces, or leading 0 (e.g. UK 07830 067043 -> 447830067043).
@@ -324,12 +326,6 @@ const TRANSLATIONS = {
       fullNamePlaceholder: "Your full name",
       whatsappLabel: "WhatsApp number",
       whatsappPlaceholder: "+55 21 91234-5678",
-      intentLabel: "Are you here to make new friends or open to dating?",
-      intentPlaceholder: "Select an option",
-      intentOptions: {
-        friends: "💙 Making new friends",
-        dating: "❤️ Open to dating",
-      },
       instagramLabel: "Instagram handle",
       instagramPlaceholder: "@yourname",
       hearAboutLabel: "How did you hear about this event?",
@@ -342,7 +338,7 @@ const TRANSLATIONS = {
       },
       optional: "(optional)",
       submit: "Submit Application",
-      error: "Please fill in your name, WhatsApp number, and whether you're here for friends or dating.",
+      error: "Please fill in your name and WhatsApp number.",
     },
     waitlist: {
       eyebrow: "Monthly Membership · Starting January 2027",
@@ -385,7 +381,7 @@ const TRANSLATIONS = {
     daySelect: {
       back: "← Back",
       eyebrow: "Almost There",
-      heading: "Which Day(s) Are You In For?",
+      heading: "Which Event(s) Are You Coming To?",
       lede: "Pick a single day, or save with the weekend package.",
       continueOne: "Continue →",
     },
@@ -499,12 +495,6 @@ const TRANSLATIONS = {
       fullNamePlaceholder: "Seu nome completo",
       whatsappLabel: "Número de WhatsApp",
       whatsappPlaceholder: "+55 21 91234-5678",
-      intentLabel: "Você está aqui para fazer novos amigos ou aberto(a) a paquerar?",
-      intentPlaceholder: "Selecione uma opção",
-      intentOptions: {
-        friends: "💙 Fazer novos amigos",
-        dating: "❤️ Aberto(a) a paquerar",
-      },
       instagramLabel: "Instagram",
       instagramPlaceholder: "@seunome",
       hearAboutLabel: "Como você ficou sabendo desse evento?",
@@ -517,7 +507,7 @@ const TRANSLATIONS = {
       },
       optional: "(opcional)",
       submit: "Enviar Inscrição",
-      error: "Preencha seu nome, número de WhatsApp e se você veio para fazer amigos ou paquerar.",
+      error: "Preencha seu nome e número de WhatsApp.",
     },
     waitlist: {
       eyebrow: "Assinatura Mensal · A partir de janeiro de 2027",
@@ -560,7 +550,7 @@ const TRANSLATIONS = {
     daySelect: {
       back: "← Voltar",
       eyebrow: "Quase Lá",
-      heading: "Quais Dias Você Vai?",
+      heading: "A Quais Evento(s) Você Vai?",
       lede: "Escolha um dia, ou economize com o pacote do fim de semana.",
       continueOne: "Continuar →",
     },
@@ -674,12 +664,6 @@ const TRANSLATIONS = {
       fullNamePlaceholder: "Tu nombre completo",
       whatsappLabel: "Número de WhatsApp",
       whatsappPlaceholder: "+55 21 91234-5678",
-      intentLabel: "¿Vienes a hacer nuevos amigos o estás abierto/a a tener citas?",
-      intentPlaceholder: "Selecciona una opción",
-      intentOptions: {
-        friends: "💙 Hacer nuevos amigos",
-        dating: "❤️ Abierto/a a tener citas",
-      },
       instagramLabel: "Instagram",
       instagramPlaceholder: "@tunombre",
       hearAboutLabel: "¿Cómo te enteraste de este evento?",
@@ -692,7 +676,7 @@ const TRANSLATIONS = {
       },
       optional: "(opcional)",
       submit: "Enviar Solicitud",
-      error: "Completa tu nombre, número de WhatsApp, y si vienes a hacer amigos o a tener citas.",
+      error: "Completa tu nombre y número de WhatsApp.",
     },
     waitlist: {
       eyebrow: "Membresía Mensual · A partir de enero de 2027",
@@ -735,7 +719,7 @@ const TRANSLATIONS = {
     daySelect: {
       back: "← Atrás",
       eyebrow: "Casi Listo",
-      heading: "¿Qué Día(s) Vas?",
+      heading: "¿A Qué Evento(s) Vienes?",
       lede: "Elige un día, o ahorra con el paquete de fin de semana.",
       continueOne: "Continuar →",
     },
@@ -1814,7 +1798,6 @@ const contactError = document.getElementById("contact-error");
 function prefillContact() {
   contactForm.fullName.value = state.contact.fullName || "";
   contactForm.whatsapp.value = state.contact.whatsapp || "";
-  contactForm.intent.value = state.contact.intent || "";
   contactForm.instagram.value = state.contact.instagram || "";
   contactForm.hearAboutUs.value = state.contact.hearAboutUs || "";
 }
@@ -1824,7 +1807,6 @@ document.getElementById("contact-back-btn").addEventListener("click", () => {
   state.contact = {
     fullName: contactForm.fullName.value.trim(),
     whatsapp: contactForm.whatsapp.value.trim(),
-    intent: contactForm.intent.value,
     instagram: contactForm.instagram.value.trim(),
     hearAboutUs: contactForm.hearAboutUs.value,
   };
@@ -1854,18 +1836,17 @@ contactForm.addEventListener("submit", (e) => {
   const data = new FormData(contactForm);
   const fullName = (data.get("fullName") || "").toString().trim();
   const whatsapp = (data.get("whatsapp") || "").toString().trim();
-  const intent = (data.get("intent") || "").toString().trim();
   const instagram = (data.get("instagram") || "").toString().trim();
   const hearAboutUs = (data.get("hearAboutUs") || "").toString().trim();
 
-  if (!fullName || !whatsapp || !intent) {
+  if (!fullName || !whatsapp) {
     contactError.textContent = t("contact.error");
     contactError.hidden = false;
     return;
   }
   contactError.hidden = true;
 
-  state.contact = { fullName, whatsapp, intent, instagram, hearAboutUs };
+  state.contact = { fullName, whatsapp, instagram, hearAboutUs };
   showScreen("reviewing");
   runReviewSequence();
 });
