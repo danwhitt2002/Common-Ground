@@ -58,7 +58,7 @@ const EVENTS_CONFIG = {
       date: "2026-12-12",
       location: "Beach in Rio de Janeiro — exact spot TBC",
       tag: "From R$40",
-      title: "Common Ground on the Beach\nYoga + Strength Training Weekend",
+      title: "COMMON GROUND ON THE BEACH: A Weekend of Movement + Wellness",
       image: "assets/events/beach-weekend.jpg",
       dayOptions: [
         { id: "saturday", label: "Saturday · Yoga on the Beach", price: "R$40", gbp: 6, pixQr: "assets/pix-qr-beach-single.png", wiseQr: "assets/wise-qr-beach-single.png" },
