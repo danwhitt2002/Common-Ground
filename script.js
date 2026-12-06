@@ -359,9 +359,19 @@ const TRANSLATIONS = {
       confirmedBackBtn: "Back to Common Ground",
     },
     reviewing: {
+      // Grounds Pass applicants went through the question flow, so
+      // "application" fits; "Get Your Ticket" buyers skipped straight to
+      // contact details and never applied for anything — see
+      // ticketMessages below, used instead whenever state.skippedQuestions
+      // is true (runReviewSequence in script.js).
       messages: [
         "Saving your answers…",
         "Setting up your application…",
+        "Almost there…",
+      ],
+      ticketMessages: [
+        "Saving your details…",
+        "Setting up your ticket…",
         "Almost there…",
       ],
     },
@@ -533,6 +543,11 @@ const TRANSLATIONS = {
         "Preparando sua inscrição…",
         "Quase lá…",
       ],
+      ticketMessages: [
+        "Salvando seus dados…",
+        "Preparando seu ingresso…",
+        "Quase lá…",
+      ],
     },
     selectEvent: {
       back: "← Voltar",
@@ -700,6 +715,11 @@ const TRANSLATIONS = {
       messages: [
         "Guardando tus respuestas…",
         "Preparando tu solicitud…",
+        "Casi listo…",
+      ],
+      ticketMessages: [
+        "Guardando tus datos…",
+        "Preparando tu entrada…",
         "Casi listo…",
       ],
     },
@@ -1863,7 +1883,7 @@ contactForm.addEventListener("submit", (e) => {
 const reviewingText = document.getElementById("reviewing-text");
 
 function runReviewSequence() {
-  const messages = t("reviewing.messages");
+  const messages = state.skippedQuestions ? t("reviewing.ticketMessages") : t("reviewing.messages");
   let step = 0;
   reviewingText.textContent = messages[0];
   const interval = setInterval(() => {
