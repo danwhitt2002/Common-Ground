@@ -41,13 +41,15 @@ const CONFIG = {
   // wise-qr-discount.png) — regenerate those if you bring a code back
   // with a different price.
   //
-  // BRINGAFRIEND is the only live discount code — the "Bring a Friend"
-  // promo featured on the landing page: R$25 each (flat, not a percentage)
-  // on a Single Event Pass when a pair buys tickets together. DISCONNECT /
-  // DESCONECTA (a separately-distributed pair of codes for the same promo)
-  // have been retired — remove the whole key to retire BRINGAFRIEND too.
+  // BRINGAFRIEND15 is the only live discount code — the "Bring a Friend"
+  // promo featured on the landing page: 15% off a Single Event Pass (R$34,
+  // from the current R$40) when a pair buys tickets together. The price/gbp
+  // here are the actual discounted amount, computed by hand from
+  // CONFIG.price — there's no live percentage math, so recompute and update
+  // both (and regenerate assets/pix-qr-discount.png + wise-qr-discount.png)
+  // whenever CONFIG.price changes.
   discountCodes: {
-    BRINGAFRIEND: { price: "R$25", gbp: 4 },
+    BRINGAFRIEND15: { price: "R$34", gbp: 5 },
   },
 
   // Grounds Pass — the monthly membership. Access to every event for a
@@ -308,7 +310,7 @@ const TRANSLATIONS = {
       communityIntro: "Introduce yourself!",
       communityLink: "Common Ground Community Groupchat →",
       referralHeading: "Bring a Friend",
-      referralBody: "Buy 2 tickets together and use code BRINGAFRIEND at checkout — R$25 each.",
+      referralBody: "Buy 2 tickets together and use code BRINGAFRIEND15 at checkout for 15% off — R$34 each.",
     },
     question: {
       back: "← Back",
@@ -487,7 +489,7 @@ const TRANSLATIONS = {
       communityIntro: "Se apresente!",
       communityLink: "Grupo da Comunidade Common Ground →",
       referralHeading: "Traga um Amigo",
-      referralBody: "Compre 2 ingressos juntos e use o código BRINGAFRIEND no pagamento — R$25 cada um.",
+      referralBody: "Compre 2 ingressos juntos e use o código BRINGAFRIEND15 no pagamento para 15% de desconto — R$34 cada um.",
     },
     question: {
       back: "← Voltar",
@@ -661,7 +663,7 @@ const TRANSLATIONS = {
       communityIntro: "¡Preséntate!",
       communityLink: "Grupo Comunitario de Common Ground →",
       referralHeading: "Trae a un Amigo",
-      referralBody: "Compra 2 entradas juntos y usa el código BRINGAFRIEND al pagar — R$25 cada una.",
+      referralBody: "Compra 2 entradas juntos y usa el código BRINGAFRIEND15 al pagar para 15% de descuento — R$34 cada una.",
     },
     question: {
       back: "← Atrás",
@@ -912,7 +914,7 @@ function renderNextEventStat() {
 function renderReferralSection() {
   document.getElementById("landing-referral-body").textContent = t("landing.referralBody");
   document.getElementById("referral-price-old").textContent = CONFIG.price;
-  document.getElementById("referral-price-new").textContent = CONFIG.discountCodes.BRINGAFRIEND.price;
+  document.getElementById("referral-price-new").textContent = CONFIG.discountCodes.BRINGAFRIEND15.price;
 }
 
 function renderApprovedFinePrint() {
