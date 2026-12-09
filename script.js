@@ -47,7 +47,9 @@ const CONFIG = {
   // here are the actual discounted amount, computed by hand from
   // CONFIG.price — there's no live percentage math, so recompute and update
   // both (and regenerate assets/pix-qr-discount.png + wise-qr-discount.png)
-  // whenever CONFIG.price changes.
+  // whenever CONFIG.price changes. Any dayOptions event (see events-data.js)
+  // applies this same code at that option's own discountPrice/discountGbp
+  // instead, if the option declares one — not this flat price/gbp.
   discountCodes: {
     BRINGAFRIEND15: { price: "R$34", gbp: 5 },
   },
@@ -1274,10 +1276,18 @@ function isFlashSaleActive() {
 // or if neither applies.
 function getActiveSingleDiscount() {
   if (state.plan !== "single") return null;
+  const dayOption = getSelectedDayOption();
   // A dayOptions event (see events-data.js) has its own custom per-option
-  // pricing — not discountable by a generic checkout code or the flash sale,
-  // both of which were set up around CONFIG.price.
-  if (getSelectedDayOption()) return null;
+  // pricing — a checkout code only applies if that option declares its own
+  // discountPrice/discountGbp/discountPixQr/discountWiseQr (not every
+  // option has to be discountable); the flash sale never applies here, as
+  // it was set up around CONFIG.price specifically.
+  if (dayOption) {
+    if (state.appliedDiscountCode && CONFIG.discountCodes[state.appliedDiscountCode] && dayOption.discountPrice) {
+      return { type: "code", code: state.appliedDiscountCode, price: dayOption.discountPrice, gbp: dayOption.discountGbp, pixQr: dayOption.discountPixQr, wiseQr: dayOption.discountWiseQr };
+    }
+    return null;
+  }
   if (state.appliedDiscountCode) {
     const code = CONFIG.discountCodes[state.appliedDiscountCode];
     if (code) return { type: "code", code: state.appliedDiscountCode, price: code.price, gbp: code.gbp };
@@ -1350,8 +1360,14 @@ function renderPlanCard() {
   const qrKind = discount ? discount.type : null;
   const defaultPixQr = dayOption ? dayOption.pixQr : planQrImages[state.plan];
   const defaultWiseQr = dayOption ? dayOption.wiseQr : wiseQrImages[state.plan];
-  document.getElementById("pix-qr").src = qrKind === "code" ? discountPixQr : qrKind === "flash" ? flashSalePixQr : defaultPixQr;
-  document.getElementById("wise-qr").src = qrKind === "code" ? discountWiseQr : qrKind === "flash" ? flashSaleWiseQr : defaultWiseQr;
+  // A dayOption's own discount carries its own QR pair (discount.pixQr/
+  // wiseQr, from events-data.js); the flat CONFIG.discountCodes path has
+  // none set there, so it falls back to the generic discountPixQr/
+  // discountWiseQr constants below, same as before.
+  const codePixQr = (discount && discount.pixQr) || discountPixQr;
+  const codeWiseQr = (discount && discount.wiseQr) || discountWiseQr;
+  document.getElementById("pix-qr").src = qrKind === "code" ? codePixQr : qrKind === "flash" ? flashSalePixQr : defaultPixQr;
+  document.getElementById("wise-qr").src = qrKind === "code" ? codeWiseQr : qrKind === "flash" ? flashSaleWiseQr : defaultWiseQr;
 
   if (state.paymentMethod === "paypal") {
     const methodLabel = t(`approved.paymentMethods.${state.paymentMethod}`);
@@ -1361,13 +1377,14 @@ function renderPlanCard() {
   }
 
   // Discount code entry only makes sense for the Single Event Pass — the
-  // Grounds Pass and Founding Member prices aren't discountable, and
-  // neither is a dayOptions event's own per-option pricing (see
-  // getActiveSingleDiscount). Also hidden whenever CONFIG.discountCodes is
-  // empty (no active codes right now), rather than showing a field that
-  // can never validate anything.
+  // Grounds Pass and Founding Member prices aren't discountable. Also
+  // hidden whenever CONFIG.discountCodes is empty (no active codes right
+  // now), or the picked dayOption doesn't declare its own discountPrice
+  // (see getActiveSingleDiscount) — rather than showing a field that can
+  // never validate anything.
   const hasActiveCodes = Object.keys(CONFIG.discountCodes).length > 0;
-  document.getElementById("discount-code-row").hidden = state.plan !== "single" || !!dayOption || !hasActiveCodes;
+  const dayOptionDiscountable = !dayOption || !!dayOption.discountPrice;
+  document.getElementById("discount-code-row").hidden = state.plan !== "single" || !hasActiveCodes || !dayOptionDiscountable;
 
   renderWhatsappBtn();
 }
@@ -1399,7 +1416,11 @@ function applyDiscountCode() {
   discountCodeMessage.hidden = false;
   if (match) {
     state.appliedDiscountCode = entered;
-    discountCodeMessage.textContent = t("approved.discountApplied").replace("{price}", match.price);
+    // Prefer the resolved discount's price (accounts for a dayOption's own
+    // discountPrice, see getActiveSingleDiscount) over the code's flat
+    // match.price, so the confirmation reflects what's actually being paid.
+    const discount = getActiveSingleDiscount();
+    discountCodeMessage.textContent = t("approved.discountApplied").replace("{price}", discount ? discount.price : match.price);
     discountCodeMessage.classList.remove("is-error");
   } else {
     state.appliedDiscountCode = null;
