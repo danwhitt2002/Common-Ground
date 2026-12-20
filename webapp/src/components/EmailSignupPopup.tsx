@@ -65,7 +65,7 @@ export default function EmailSignupPopup() {
           <p className="font-display py-6 text-center text-2xl">You&rsquo;re in 💙</p>
         ) : (
           <form onSubmit={handleSubmit}>
-            <h2 className="font-script text-accent text-3xl">Join the tribe!</h2>
+            <h2 className="font-script text-accent text-3xl">Find your Common Ground!</h2>
             <p className="text-ink-dim mt-2 text-sm leading-relaxed">
               Get the first word on new events, parties, and Common Table dates — straight to your
               inbox.
