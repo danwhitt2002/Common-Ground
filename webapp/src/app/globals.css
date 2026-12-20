@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Brand tokens — ported from the current static site's styles.css :root,
+   same values, so anything carried over (copy, components) looks identical.
+   --bg/--bg-alt are the cobalt/dark-blue pair, --accent is the tan used for
+   every primary CTA, --ink/--ink-dim are the two text colors. The five
+   --cat-* category colors come from the category system already added to
+   the static site (categories-data.js / styles.css). */
+:root {
+  --bg: #102b82;
+  --bg-alt: #16358f;
+  --ink: #e6e1d2;
+  --ink-dim: #a89f8c;
+  --accent: #cdbb8c;
+  --accent-dim: #8b7f5e;
+  --line: #2c4bab;
+  --card: #16368f;
+  --error: #f0a08f;
+  --radius: 14px;
+
+  --cat-move: #3b6fe0;
+  --cat-work: #1d3f8f;
+  --cat-eat: #5d7fe6;
+  --cat-play: #2459c9;
+  --cat-celebrate: #16255c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-error: var(--error);
+
+  --color-cat-move: var(--cat-move);
+  --color-cat-work: var(--cat-work);
+  --color-cat-eat: var(--cat-eat);
+  --color-cat-play: var(--cat-play);
+  --color-cat-celebrate: var(--cat-celebrate);
+
+  --radius-brand: var(--radius);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-instrument-serif);
+  --font-handwritten: var(--font-architects-daughter);
+  --font-script: var(--font-caveat);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
