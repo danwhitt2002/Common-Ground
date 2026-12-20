@@ -1,6 +1,6 @@
 "use client";
 
-import BrandMark from "@/components/BrandMark";
+import PageHeader from "@/components/PageHeader";
 
 export default function StepShell({
   step,
@@ -26,8 +26,9 @@ export default function StepShell({
   nextLoading?: boolean;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col px-6 pt-6 pb-8">
-      <div className="flex items-center gap-3">
+    <div className="flex min-h-dvh flex-col px-6 pt-4 pb-8">
+      <PageHeader />
+      <div className="mt-2 flex items-center gap-3">
         {onBack ? (
           <button
             type="button"
@@ -49,8 +50,7 @@ export default function StepShell({
       </div>
 
       <div className="mt-8">
-        <BrandMark className="h-5 w-auto self-start" />
-        <h1 className="font-display mt-5 text-3xl">{title}</h1>
+        <h1 className="font-display text-3xl">{title}</h1>
         {subtitle && <p className="text-ink-dim mt-2 text-base leading-relaxed">{subtitle}</p>}
       </div>
 

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import StepShell from "@/components/onboarding/StepShell";
 import DOBPicker from "@/components/onboarding/DOBPicker";
 import { SingleChoiceList, MultiChoiceList, TagToggleList } from "@/components/onboarding/OptionList";
-import BrandMark from "@/components/BrandMark";
+import PageHeader from "@/components/PageHeader";
 import {
   BRINGS_TO_RIO_OPTIONS,
   HOW_LONG_OPTIONS,
@@ -123,18 +123,24 @@ export default function JoinPage() {
   }
 
   if (checkingSession) {
-    return <div className="min-h-dvh" />;
+    return (
+      <div className="min-h-dvh">
+        <PageHeader />
+      </div>
+    );
   }
 
   if (awaitingConfirmation) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
-        <BrandMark className="h-6 w-auto" />
-        <h1 className="font-display mt-6 text-3xl">Check your email</h1>
-        <p className="text-ink-dim mt-3 max-w-xs text-base leading-relaxed">
-          We sent a confirmation link to <span className="text-ink">{data.email}</span>. Open it, then
-          come back here to finish setting up your profile.
-        </p>
+      <div className="flex min-h-dvh flex-col px-6">
+        <PageHeader />
+        <div className="flex flex-1 flex-col items-center justify-center text-center">
+          <h1 className="font-display text-3xl">Check your email</h1>
+          <p className="text-ink-dim mt-3 max-w-xs text-base leading-relaxed">
+            We sent a confirmation link to <span className="text-ink">{data.email}</span>. Open it,
+            then come back here to finish setting up your profile.
+          </p>
+        </div>
       </div>
     );
   }
