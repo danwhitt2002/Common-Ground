@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Common Ground</title>
+<meta name="description" content="Common Ground events by category — Move, Work, Eat, Play, Celebrate.">
+
+<meta property="og:title" content="Common Ground">
+<meta property="og:description" content="Find your Common Ground by what you're into.">
+<meta property="og:type" content="website">
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="bg-texture" aria-hidden="true"></div>
+
+  <!-- PERSISTENT CTA BAR — same markup as index.html/menu.html/events.html. -->
+  <div class="persistent-cta-bar">
+    <a class="persistent-cta-link" href="index.html#approved" data-i18n="persistentCta.groundsPass">Want it all? Get the Grounds Pass →</a>
+    <a class="persistent-cta-link" href="events.html?filter=free" data-events-link-free data-i18n="persistentCta.freeEvent">New here? Start with a free event →</a>
+  </div>
+
+  <header class="topbar">
+    <a href="index.html" id="category-logo-link" aria-label="Common Ground — home">
+      <img class="wordmark-img" src="assets/logo-common-ground.png" alt="Common Ground">
+    </a>
+  </header>
+
+  <main class="menu-main">
+    <div class="menu-page">
+      <a class="back-link" href="index.html" id="category-back-link" data-i18n="back">&larr; Back</a>
+
+      <div class="category-header" id="category-header"></div>
+      <p class="lede" id="category-tagline"></p>
+      <p class="category-description" id="category-description"></p>
+
+      <div class="category-photos" id="category-photos"></div>
+
+      <div class="category-quote" id="category-quote"></div>
+
+      <h2 class="eyebrow category-events-heading" id="category-events-heading" data-i18n="eventsHeading">Upcoming</h2>
+      <div id="category-events-list"></div>
+      <p class="lede" id="category-no-events" hidden data-i18n="noEvents">Nothing on the calendar in this category yet — check back soon.</p>
+
+      <div class="menu-footer">
+        <a class="link-secondary" href="index.html" id="category-apply-link" data-i18n="applyLink">Ready to apply? Join Common Ground →</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="events-data.js"></script>
+<script src="categories-data.js"></script>
+<script src="categories.js"></script>
+</body>
+</html>

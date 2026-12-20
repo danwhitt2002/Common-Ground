@@ -9,6 +9,13 @@ const EVENTS_TRANSLATIONS = {
     lede: "Carioca time, every time",
     pastEventsHeading: "Past Events",
     applyLink: "Ready to apply? Join Common Ground →",
+    filterAll: "All",
+    filterFree: "Free",
+    noEvents: "Nothing matches that filter right now — check back soon.",
+    ticketBtn: "Get tickets →",
+    freeBtn: "Free RSVP →",
+    "persistentCta.groundsPass": "Want it all? Get the Grounds Pass →",
+    "persistentCta.freeEvent": "New here? Start with a free event →",
     locale: "en-GB",
   },
   pt: {
@@ -17,6 +24,13 @@ const EVENTS_TRANSLATIONS = {
     lede: "Hora carioca, sempre",
     pastEventsHeading: "Eventos Passados",
     applyLink: "Pronto(a) para se inscrever? Junte-se à Common Ground →",
+    filterAll: "Todos",
+    filterFree: "Gratuitos",
+    noEvents: "Nada por aqui com esse filtro — volte em breve.",
+    ticketBtn: "Garanta seu ingresso →",
+    freeBtn: "Inscrição gratuita →",
+    "persistentCta.groundsPass": "Quer tudo? Garanta o Grounds Pass →",
+    "persistentCta.freeEvent": "Novo(a) por aqui? Comece com um evento gratuito →",
     locale: "pt-BR",
   },
   es: {
@@ -25,6 +39,13 @@ const EVENTS_TRANSLATIONS = {
     lede: "Hora carioca, siempre",
     pastEventsHeading: "Eventos Pasados",
     applyLink: "¿Listo/a para solicitar? Únete a Common Ground →",
+    filterAll: "Todos",
+    filterFree: "Gratis",
+    noEvents: "Nada con ese filtro por ahora — vuelve pronto.",
+    ticketBtn: "Consigue tu entrada →",
+    freeBtn: "Inscripción gratuita →",
+    "persistentCta.groundsPass": "¿Lo quieres todo? Consigue el Grounds Pass →",
+    "persistentCta.freeEvent": "¿Nuevo/a por aquí? Empieza con un evento gratis →",
     locale: "es-ES",
   },
 };
@@ -32,6 +53,18 @@ const EVENTS_TRANSLATIONS = {
 const eventsListEl = document.getElementById("events-list");
 const pastEventsListEl = document.getElementById("past-events-list");
 const pastEventsHeadingEl = document.getElementById("past-events-heading");
+const eventsFilterRowEl = document.getElementById("events-filter-row");
+const eventsNoResultsEl = document.getElementById("events-no-results");
+
+// Active filter: "all", "free", or a CATEGORY_CONFIG id — read once from
+// "?filter=" on load (so the persistent CTA bar's events.html?filter=free
+// link, or a future category-page link, can land pre-filtered), then held
+// in memory as chips are clicked.
+let activeEventsFilter = (() => {
+  const requested = new URLSearchParams(window.location.search).get("filter");
+  if (requested === "free" || requested === "all" || Object.prototype.hasOwnProperty.call(CATEGORY_CONFIG, requested)) return requested;
+  return "all";
+})();
 
 // ---------------------------------------------------------------------------
 // Lightbox — tapping an event's poster image expands it to fill the screen,
@@ -113,9 +146,26 @@ function renderEventsPage() {
   // the whole poster is visible without needing to tap into the lightbox;
   // past events render as small, cropped squares in a compact recap grid —
   // tapping one still opens the same lightbox to see the full poster.
-  function buildEventCard(event, { featured = false } = {}) {
+  // `withTicketBtn` (upcoming events only) adds a ticket/RSVP button
+  // straight into the application flow — see category.html/categories.js
+  // for the identical button, reused here via the same CSS classes.
+  function buildEventCard(event, { featured = false, withTicketBtn = false } = {}) {
     const li = document.createElement("li");
     li.className = featured ? "event-card featured" : "event-card";
+    li.dataset.category = event.category;
+
+    // Only on featured (upcoming) cards — the small, fixed-aspect-ratio
+    // past-event squares are already tight on space for title+date+image;
+    // adding a 5th competing element there squeezed the thumbnail image
+    // down to a sliver (the image's flex:1 shares the remaining space with
+    // every sibling — see .event-card-img in styles.css).
+    if (featured && event.category && CATEGORY_CONFIG[event.category]) {
+      const catTag = document.createElement("span");
+      catTag.className = "event-category-tag";
+      catTag.dataset.category = event.category;
+      catTag.textContent = CATEGORY_CONFIG[event.category].label;
+      li.appendChild(catTag);
+    }
 
     if (event.tag) {
       const tag = document.createElement("span");
@@ -160,16 +210,55 @@ function renderEventsPage() {
     dateEl.textContent = dateText + (event.time ? ` · ${event.time}` : "");
     li.appendChild(dateEl);
 
+    if (withTicketBtn) {
+      const ticketBtn = document.createElement("a");
+      ticketBtn.className = "event-card-ticket-btn";
+      ticketBtn.href = `index.html?event=${event.date}&lang=${lang}`;
+      ticketBtn.textContent = event.free ? t.freeBtn : t.ticketBtn;
+      li.appendChild(ticketBtn);
+    }
+
     return li;
   }
 
-  eventsListEl.innerHTML = "";
-  const list = document.createElement("ul");
-  list.className = "events-cards featured";
-  EVENTS_CONFIG.events.forEach((event) => {
-    list.appendChild(buildEventCard(event, { featured: true }));
+  // Filter chips — All, Move/Work/Eat/Play/Celebrate, Free. Rebuilt on every
+  // render (language switch included) since "All"/"Free" are translated;
+  // category labels are English-only, same as everywhere else (see
+  // categories-data.js).
+  if (eventsFilterRowEl) {
+    eventsFilterRowEl.innerHTML = "";
+    const filters = [{ id: "all", label: t.filterAll }, ...CATEGORY_ORDER.map((id) => ({ id, label: CATEGORY_CONFIG[id].label })), { id: "free", label: t.filterFree }];
+    filters.forEach(({ id, label }) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "category-filter-chip" + (activeEventsFilter === id ? " is-active" : "");
+      chip.dataset.filter = id;
+      if (Object.prototype.hasOwnProperty.call(CATEGORY_CONFIG, id)) chip.dataset.category = id;
+      chip.textContent = label;
+      chip.addEventListener("click", () => {
+        activeEventsFilter = id;
+        renderEventsPage();
+      });
+      eventsFilterRowEl.appendChild(chip);
+    });
+  }
+
+  const filteredEvents = EVENTS_CONFIG.events.filter((event) => {
+    if (activeEventsFilter === "all") return true;
+    if (activeEventsFilter === "free") return !!event.free;
+    return event.category === activeEventsFilter;
   });
-  eventsListEl.appendChild(list);
+
+  eventsListEl.innerHTML = "";
+  if (eventsNoResultsEl) eventsNoResultsEl.hidden = filteredEvents.length > 0;
+  if (filteredEvents.length > 0) {
+    const list = document.createElement("ul");
+    list.className = "events-cards featured";
+    filteredEvents.forEach((event) => {
+      list.appendChild(buildEventCard(event, { featured: true, withTicketBtn: true }));
+    });
+    eventsListEl.appendChild(list);
+  }
 
   if (pastEventsListEl) {
     pastEventsListEl.innerHTML = "";

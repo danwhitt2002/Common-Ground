@@ -14,8 +14,18 @@
 // - `pastEvents` — dates that already happened. Shown on events.html as a
 //   recap section only — never selectable in the application flow.
 //
-// Each entry is { date: "YYYY-MM-DD", location, title?, tag?, time?, image?,
-// imagePosition? }:
+// Each entry is { date: "YYYY-MM-DD", location, category, title?, tag?,
+// free?, time?, image?, imagePosition? }:
+// - `category` (required) — one of "move" | "work" | "eat" | "play" |
+//   "celebrate" (see categories-data.js's CATEGORY_CONFIG for what each
+//   means). Drives which category page (category.html?cat=...) and which
+//   events.html filter chip this event shows under, plus its color/icon
+//   tag on every card.
+// - `free` (optional) — true for a free, RSVP-only event (e.g. the weekly
+//   run club or Cowork & Connect Thursdays). Its "ticket" button skips the
+//   whole payment screen and goes straight to a simple name+WhatsApp RSVP
+//   instead (see script.js's free-rsvp-confirmed screen). Omit for a
+//   normal paid event.
 // - `title` (optional) — a prominent headline for a special date, e.g.
 //   "LAUNCH PARTY: Bring a +1". Omit for a normal, date-only event. Use
 //   "\n" for an explicit two-line title (e.g. a co-host credit on its own
@@ -72,9 +82,30 @@
 const EVENTS_CONFIG = {
   events: [
     {
+      date: "2026-12-19",
+      dateLabel: "Every Saturday",
+      location: "Flamengo Park, Rio de Janeiro",
+      category: "move",
+      free: true,
+      tag: "FREE · WEEKLY",
+      title: "Common Ground Run Club",
+      time: "7am",
+    },
+    {
+      date: "2026-12-24",
+      dateLabel: "Every Thursday",
+      location: "TBC — a different partner cafe/coworking spot each week",
+      category: "work",
+      free: true,
+      tag: "FREE · WEEKLY",
+      title: "Cowork & Connect Thursdays",
+      time: "10am–4pm",
+    },
+    {
       date: "2026-12-12",
       dateLabel: "12 & 13 December",
       location: "Beach in Rio de Janeiro — exact spot TBC",
+      category: "move",
       tag: "From R$40",
       title: "COMMON GROUND ON THE BEACH\nA Weekend of Movement + Wellness",
       image: "assets/events/beach-weekend.jpg",
@@ -86,9 +117,9 @@ const EVENTS_CONFIG = {
     },
   ],
   pastEvents: [
-    { date: "2026-11-28", time: "8pm", location: "blue by MORE", title: "Common Ground x blue by MORE\nFIND YOUR MATCH: SPEED DATING + FRIENDING", image: "assets/events/find-your-match.jpg" },
-    { date: "2026-11-01", location: "Quiosque Dumaré/Casa Fuego, Copacabana", title: "Common Ground x Track & Field\nWellness Morning: COMMON GROUND ON THE BEACH", image: "assets/events/wellness-morning.jpg" },
-    { date: "2026-10-04", location: "Ipanema, Posto 9", title: "SUNDAY SOCIALS: Common Ground on the Beach", image: "assets/events/beach-social.jpg", imagePosition: "top" },
-    { date: "2026-09-06", location: "Copacabana", title: "LAUNCH PARTY: Bring a +1", image: "assets/events/launch-party.jpg" },
+    { date: "2026-11-28", time: "8pm", location: "blue by MORE", category: "play", title: "Common Ground x blue by MORE\nFIND YOUR MATCH: SPEED DATING + FRIENDING", image: "assets/events/find-your-match.jpg" },
+    { date: "2026-11-01", location: "Quiosque Dumaré/Casa Fuego, Copacabana", category: "move", title: "Common Ground x Track & Field\nWellness Morning: COMMON GROUND ON THE BEACH", image: "assets/events/wellness-morning.jpg" },
+    { date: "2026-10-04", location: "Ipanema, Posto 9", category: "move", title: "SUNDAY SOCIALS: Common Ground on the Beach", image: "assets/events/beach-social.jpg", imagePosition: "top" },
+    { date: "2026-09-06", location: "Copacabana", category: "celebrate", title: "LAUNCH PARTY: Bring a +1", image: "assets/events/launch-party.jpg" },
   ],
 };

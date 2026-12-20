@@ -278,31 +278,16 @@ const TRANSLATIONS = {
       title: "Join the Monthly Membership Waitlist →",
       desc: "All-inclusive events, early access, exclusive discounts & more.",
     },
+    persistentCta: {
+      groundsPass: "Want it all? Get the Grounds Pass →",
+      freeEvent: "New here? Start with a free event →",
+    },
     landing: {
       eyebrow: "Rio de Janeiro · Applications Open Now",
+      headline: "Make friends in Rio.",
+      headlineSub: "Five ways in — pick what you're into, and we'll introduce you to your people.",
       bio: "A social club in Rio curated for locals and nomads alike to connect and meet IRL.\n\nIn a world where everything is online, people are craving community and real human connection. That's why we created Common Ground.",
       lede: "Find your Common Ground — apply now.",
-      compare: {
-        singleCol: "Single Event",
-        singlePriceUnit: "{price}/event",
-        groundsCol: "Grounds Pass",
-        groundsPriceUnit: "{monthlyPrice}/month",
-        rowAccess: "Access to Common Ground events.",
-        rowAccessSingle: "1 event",
-        rowAccessGrounds: "Unlimited",
-      },
-      perks: {
-        groupchat: "Invitation into our Common Ground: Inner Circle WhatsApp group, with early access to our events.",
-        meetups: "Meetups throughout the month — coworking, run clubs, beach days, and more.",
-        brands: "Curated discounts across a handpicked lineup of brands that share our aesthetic.",
-      },
-      stats: {
-        capacity: "Max people per event",
-        nextEvent: "Next Event",
-        noUpcoming: "Coming soon",
-        founding: "Founding Member passes remaining",
-        price: "Price per event",
-      },
       buyTicket: "Get Your Ticket →",
       apply: "Apply for the\nGrounds Pass →",
       finePrint: "Takes about a minute.",
@@ -360,6 +345,12 @@ const TRANSLATIONS = {
       confirmedEyebrow: "You're In!",
       confirmedHeading: "You're on the list.",
       confirmedLede: "We'll reach out as soon as monthly memberships open in January — as one of our first members, you'll get early access.",
+      confirmedBackBtn: "Back to Common Ground",
+    },
+    freeRsvp: {
+      confirmedEyebrow: "You're In!",
+      confirmedHeading: "See you there.",
+      confirmedLede: "We'll send the details on WhatsApp beforehand.",
       confirmedBackBtn: "Back to Common Ground",
     },
     reviewing: {
@@ -457,31 +448,16 @@ const TRANSLATIONS = {
       title: "Entre na Lista de Espera da Assinatura Mensal →",
       desc: "Eventos com tudo incluído, acesso antecipado, descontos exclusivos e mais.",
     },
+    persistentCta: {
+      groundsPass: "Quer tudo? Garanta o Grounds Pass →",
+      freeEvent: "Novo(a) por aqui? Comece com um evento gratuito →",
+    },
     landing: {
       eyebrow: "Rio de Janeiro · Inscrições Abertas",
+      headline: "Faça amigos no Rio.",
+      headlineSub: "Cinco jeitos de começar — escolha o que combina com você, e te apresentamos à sua turma.",
       bio: "Um clube social no Rio pensado para cariocas e nômades se conectarem e se encontrarem na vida real.\n\nNum mundo onde tudo é online, as pessoas estão em busca de comunidade e conexão humana de verdade. Foi por isso que criamos o Common Ground.",
       lede: "Find your Common Ground — inscreva-se agora.",
-      compare: {
-        singleCol: "Evento Único",
-        singlePriceUnit: "{price}/evento",
-        groundsCol: "Grounds Pass",
-        groundsPriceUnit: "{monthlyPrice}/mês",
-        rowAccess: "Acesso aos eventos da Common Ground.",
-        rowAccessSingle: "1 evento",
-        rowAccessGrounds: "Ilimitado",
-      },
-      perks: {
-        groupchat: "Convite para o nosso grupo de WhatsApp Common Ground: Inner Circle, com acesso antecipado aos nossos eventos.",
-        meetups: "Encontros ao longo do mês — coworking, corrida em grupo, praia e muito mais.",
-        brands: "Descontos exclusivos com uma seleção de marcas parceiras que combinam com a nossa estética.",
-      },
-      stats: {
-        capacity: "Máximo de pessoas por evento",
-        nextEvent: "Próximo Evento",
-        noUpcoming: "Em breve",
-        founding: "Passes de Membro Fundador restantes",
-        price: "Preço por evento",
-      },
       buyTicket: "Garanta Seu Ingresso →",
       apply: "Inscreva-se no\nGrounds Pass →",
       finePrint: "Leva cerca de um minuto.",
@@ -539,6 +515,12 @@ const TRANSLATIONS = {
       confirmedEyebrow: "Você Entrou!",
       confirmedHeading: "Você está na lista.",
       confirmedLede: "Entraremos em contato assim que as assinaturas mensais abrirem em janeiro — como um dos primeiros membros, você terá acesso antecipado.",
+      confirmedBackBtn: "Voltar para a Common Ground",
+    },
+    freeRsvp: {
+      confirmedEyebrow: "Você Entrou!",
+      confirmedHeading: "Nos vemos lá.",
+      confirmedLede: "Enviaremos os detalhes pelo WhatsApp antes do evento.",
       confirmedBackBtn: "Voltar para a Common Ground",
     },
     reviewing: {
@@ -631,31 +613,16 @@ const TRANSLATIONS = {
       title: "Únete a la Lista de Espera de la Membresía Mensual →",
       desc: "Eventos todo incluido, acceso anticipado, descuentos exclusivos y más.",
     },
+    persistentCta: {
+      groundsPass: "¿Lo quieres todo? Consigue el Grounds Pass →",
+      freeEvent: "¿Nuevo/a por aquí? Empieza con un evento gratis →",
+    },
     landing: {
       eyebrow: "Río de Janeiro · Inscripciones Abiertas",
+      headline: "Haz amigos en Río.",
+      headlineSub: "Cinco formas de empezar — elige lo que te interesa y te presentamos a tu gente.",
       bio: "Un club social en Río pensado para locales y nómadas que quieren conectar y encontrarse en la vida real.\n\nEn un mundo donde todo es online, las personas buscan comunidad y conexión humana real. Por eso creamos Common Ground.",
       lede: "Find your Common Ground — solicita ahora.",
-      compare: {
-        singleCol: "Evento Único",
-        singlePriceUnit: "{price}/evento",
-        groundsCol: "Grounds Pass",
-        groundsPriceUnit: "{monthlyPrice}/mes",
-        rowAccess: "Acceso a los eventos de Common Ground.",
-        rowAccessSingle: "1 evento",
-        rowAccessGrounds: "Ilimitado",
-      },
-      perks: {
-        groupchat: "Invitación a nuestro grupo de WhatsApp Common Ground: Inner Circle, con acceso anticipado a nuestros eventos.",
-        meetups: "Encuentros durante todo el mes — coworking, running club, playa y más.",
-        brands: "Descuentos exclusivos con una selección de marcas asociadas que combinan con nuestra estética.",
-      },
-      stats: {
-        capacity: "Máximo de personas por evento",
-        nextEvent: "Próximo Evento",
-        noUpcoming: "Próximamente",
-        founding: "Pases de Miembro Fundador restantes",
-        price: "Precio por evento",
-      },
       buyTicket: "Consigue Tu Entrada →",
       apply: "Solicita el\nGrounds Pass →",
       finePrint: "Toma cerca de un minuto.",
@@ -713,6 +680,12 @@ const TRANSLATIONS = {
       confirmedEyebrow: "¡Estás Dentro!",
       confirmedHeading: "Estás en la lista.",
       confirmedLede: "Te contactaremos en cuanto se abran las membresías mensuales en enero — como uno de los primeros miembros, tendrás acceso anticipado.",
+      confirmedBackBtn: "Volver a Common Ground",
+    },
+    freeRsvp: {
+      confirmedEyebrow: "¡Estás Dentro!",
+      confirmedHeading: "Nos vemos ahí.",
+      confirmedLede: "Te enviaremos los detalles por WhatsApp antes del evento.",
       confirmedBackBtn: "Volver a Common Ground",
     },
     reviewing: {
@@ -857,60 +830,15 @@ const whatsappBtn = document.getElementById("whatsapp-btn");
 // landing screen. Picking one translates every static string on the page
 // (via [data-i18n]/[data-i18n-placeholder]) without changing screens.
 // ---------------------------------------------------------------------------
-function renderLandingPerksHeading() {
-  document.getElementById("landing-perks-price").textContent = t("landing.compare.groundsPriceUnit").replace("{monthlyPrice}", CONFIG.monthlyMembershipPrice);
-}
-
-function renderLandingSingleHeading() {
-  const el = document.getElementById("landing-single-price");
-  if (isFlashSaleActive()) {
-    const strike = document.createElement("span");
-    strike.className = "price-strike";
-    strike.textContent = CONFIG.price;
-    const sale = document.createElement("span");
-    sale.className = "price-sale";
-    sale.textContent = CONFIG.flashSale.price;
-    const unitSuffix = t("landing.compare.singlePriceUnit").replace("{price}", "");
-    el.textContent = "";
-    el.append(strike, " ", sale, unitSuffix);
-  } else {
-    el.textContent = t("landing.compare.singlePriceUnit").replace("{price}", CONFIG.price);
-  }
-}
-
-// Landing page's stat row shows the next upcoming event's date (day + short
-// month, e.g. "27 Sep") next to the capacity stat — reuses the same locale
-// key as the select-event screen's date formatting for consistency.
-// Deliberately not using Intl's locale-verbose month format for this one
-// badge — pt-BR's "1 de nov." doesn't fit this stat's column at the larger
-// font size matching the other count-up numbers (wraps/overflows). A
-// short, consistent "day + 3-letter month" format instead, across all
-// three languages — verbose Intl formatting is still used everywhere else
-// (e.g. the full event date shown on events.html/select-event).
-const compactMonths = {
-  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
-  es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
-};
-
-function renderNextEventStat() {
-  const el = document.getElementById("next-event-date");
-  const nextEvent = EVENTS_CONFIG.events[0];
-
-  // No events on sale right now — buying a single-event ticket makes no
-  // sense without one, so hide that half of the landing CTA (Grounds Pass/
-  // Founding Member aren't date-tied, so they're unaffected).
+// No events on sale right now — buying a single-event ticket makes no sense
+// without one, so hide that half of the landing CTA (Grounds Pass/Founding
+// Member aren't date-tied, so they're unaffected). Was previously a side
+// effect of the stats row's "Next Event" counter (now removed, see the
+// category-tiles homepage restructure) — pulled out on its own so this
+// guard survives without it.
+function updateBuyTicketVisibility() {
   const buyTicketCol = document.getElementById("buy-ticket-col");
-  if (buyTicketCol) buyTicketCol.hidden = !nextEvent;
-
-  if (!el) return;
-  if (!nextEvent) {
-    el.textContent = t("landing.stats.noUpcoming");
-    return;
-  }
-  const [y, m, d] = nextEvent.date.split("-").map(Number);
-  const months = compactMonths[state.lang] || compactMonths.en;
-  el.textContent = `${d} ${months[m - 1]}`;
+  if (buyTicketCol) buyTicketCol.hidden = EVENTS_CONFIG.events.length === 0;
 }
 
 function renderReferralSection() {
@@ -921,18 +849,6 @@ function renderReferralSection() {
 
 function renderApprovedFinePrint() {
   document.getElementById("approved-fine-print").textContent = t("approved.finePrint").replace("{handle}", CONFIG.instagramHandle);
-}
-
-// "Starting price per event" stat — counts up to CONFIG.flashSale.price
-// while the sale's running, else the regular CONFIG.price, same automatic
-// switch as everywhere else the single-event price shows. Must run before
-// the count-up animation first fires (see the IntersectionObserver setup
-// below) — called from applyLang(), itself called synchronously at load,
-// well before that observer's callback can fire.
-function renderPriceStat() {
-  const el = document.getElementById("price-stat-number");
-  const price = isFlashSaleActive() ? CONFIG.flashSale.price : CONFIG.price;
-  el.dataset.target = price.replace(/\D/g, "");
 }
 
 // Formats the dates picked on the select-event screen (e.g. "6 Sep, 13 Sep")
@@ -1078,8 +994,10 @@ function getSelectedDayOption() {
   return event.dayOptions.find((o) => o.id === state.dayOption) || null;
 }
 
-document.getElementById("select-event-continue").addEventListener("click", () => {
-  if (state.selectedEvents.length === 0) return;
+// Shared by the select-event-continue click handler below and the
+// index.html?event=<date> deep-link (see the bottom of this file) — picking
+// an event always means the same next step, whichever way it was picked.
+function proceedPastSelectEvent() {
   state.plan = "single";
   const event = getSelectedEventConfig();
   if (event && event.dayOptions) {
@@ -1089,6 +1007,11 @@ document.getElementById("select-event-continue").addEventListener("click", () =>
   }
   prefillContact();
   showScreen("contact");
+}
+
+document.getElementById("select-event-continue").addEventListener("click", () => {
+  if (state.selectedEvents.length === 0) return;
+  proceedPastSelectEvent();
 });
 
 // ---------------------------------------------------------------------------
@@ -1438,63 +1361,6 @@ discountCodeInput.addEventListener("keydown", (e) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Landing page stat row — each number fluctuates between its start value and
-// target on a loop once it scrolls into view (up, hold, back down, repeat),
-// as an ongoing visual hook rather than a one-shot count-up.
-// ---------------------------------------------------------------------------
-function animateNumber(el, from, to, prefix, suffix, duration, onDone) {
-  const startTime = performance.now();
-  function tick(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const value = Math.round(from + eased * (to - from));
-    el.textContent = prefix + value + suffix;
-    if (progress < 1) {
-      requestAnimationFrame(tick);
-    } else if (onDone) {
-      onDone();
-    }
-  }
-  requestAnimationFrame(tick);
-}
-
-function loopStat(el) {
-  const target = Number(el.dataset.target);
-  const from = el.dataset.start ? Number(el.dataset.start) : 0;
-  const prefix = el.dataset.prefix || "";
-  const suffix = el.dataset.suffix || "";
-  const holdMs = 3600;
-
-  function cycle() {
-    animateNumber(el, from, target, prefix, suffix, 3000, () => {
-      setTimeout(() => {
-        animateNumber(el, target, from, prefix, suffix, 2000, () => {
-          setTimeout(cycle, 400);
-        });
-      }, holdMs);
-    });
-  }
-  cycle();
-}
-
-if ("IntersectionObserver" in window) {
-  const statObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      loopStat(entry.target);
-      statObserver.unobserve(entry.target);
-    });
-  }, { threshold: 0.4 });
-
-  document.querySelectorAll(".stat-number").forEach((el) => statObserver.observe(el));
-} else {
-  // No IntersectionObserver support — just show the final numbers.
-  document.querySelectorAll(".stat-number").forEach((el) => {
-    el.textContent = (el.dataset.prefix || "") + el.dataset.target + (el.dataset.suffix || "");
-  });
-}
-
 // menu.html/events.html are separate pages with no shared JS state, so the
 // chosen language is carried across via a "?lang=" URL param on the way
 // there — and read back on the way back, so the round trip stays in sync.
@@ -1504,6 +1370,65 @@ function renderMenuLinks() {
   });
   document.querySelectorAll("[data-events-link]").forEach((a) => {
     a.href = `events.html?lang=${state.lang}`;
+  });
+  // The persistent CTA bar's "New here? Start with a free event" link (see
+  // index.html/menu.html/events.html/category.html) — a separate attribute
+  // from data-events-link above, so its ?filter=free survives applyLang()
+  // re-running this on every language switch instead of being overwritten.
+  document.querySelectorAll("[data-events-link-free]").forEach((a) => {
+    a.href = `events.html?filter=free&lang=${state.lang}`;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Homepage category tiles — one per CATEGORY_CONFIG entry (categories-data.js),
+// in CATEGORY_ORDER. Built once on load (the tiles' own text is English-only,
+// same as event titles — see categories-data.js — so it never needs
+// rebuilding on a language switch); only the links' "?lang=" needs updating
+// per applyLang() call, handled by renderMenuLinks() above via the same
+// data-events-link-free-style pattern (data-category-link here).
+// ---------------------------------------------------------------------------
+function renderCategoryTiles() {
+  const container = document.getElementById("category-tiles");
+  if (!container) return;
+  container.innerHTML = "";
+
+  CATEGORY_ORDER.forEach((id, index) => {
+    const category = CATEGORY_CONFIG[id];
+    const tile = document.createElement("a");
+    tile.className = "category-tile" + (index === CATEGORY_ORDER.length - 1 ? " is-wide" : "");
+    tile.href = `category.html?cat=${id}&lang=${state.lang}`;
+    tile.dataset.category = id;
+    tile.dataset.categoryLink = "";
+
+    const media = document.createElement("div");
+    media.className = "category-tile-media";
+    if (category.image) {
+      const img = document.createElement("img");
+      img.src = category.image;
+      img.alt = "";
+      media.appendChild(img);
+    } else {
+      const icon = document.createElement("span");
+      icon.className = "category-tile-icon";
+      icon.textContent = category.icon;
+      icon.setAttribute("aria-hidden", "true");
+      media.appendChild(icon);
+    }
+    tile.appendChild(media);
+
+    const body = document.createElement("div");
+    body.className = "category-tile-body";
+    const label = document.createElement("h3");
+    label.className = "category-tile-label";
+    label.textContent = category.label;
+    const tagline = document.createElement("p");
+    tagline.className = "category-tile-tagline";
+    tagline.textContent = category.tagline;
+    body.append(label, tagline);
+    tile.appendChild(body);
+
+    container.appendChild(tile);
   });
 }
 
@@ -1523,10 +1448,8 @@ function applyLang(lang) {
     btn.classList.toggle("active", btn.dataset.lang === lang);
   });
 
-  renderLandingPerksHeading();
-  renderLandingSingleHeading();
-  renderPriceStat();
-  renderNextEventStat();
+  renderCategoryTiles();
+  updateBuyTicketVisibility();
   renderReferralSection();
   renderApprovedFinePrint();
   renderPlanCard();
@@ -1895,6 +1818,21 @@ contactForm.addEventListener("submit", (e) => {
   contactError.hidden = true;
 
   state.contact = { fullName, whatsapp, instagram, hearAboutUs };
+
+  // A free event (see events-data.js's free:true) skips the payment screen
+  // entirely — straight to a simple RSVP confirmation instead of
+  // reviewing/approved. Only ever reachable here via the ticket flow
+  // (state.selectedEvents), never the Grounds Pass application flow.
+  const selectedEvent = getSelectedEventConfig();
+  if (selectedEvent && selectedEvent.free) {
+    submitFreeRsvp(selectedEvent);
+    const eventTitle = (selectedEvent.title || "").replace(/\n/g, " ");
+    const eventWhen = selectedEvent.dateLabel || selectedEvent.date;
+    document.getElementById("free-rsvp-confirmed-event").textContent = [eventTitle, eventWhen, selectedEvent.time].filter(Boolean).join(" · ");
+    showScreen("free-rsvp-confirmed");
+    return;
+  }
+
   showScreen("reviewing");
   runReviewSequence();
 });
@@ -1995,6 +1933,46 @@ document.getElementById("waitlist-confirmed-back-btn").addEventListener("click",
   showScreen("landing");
 });
 
+document.getElementById("free-rsvp-confirmed-back-btn").addEventListener("click", () => {
+  showScreen("landing");
+});
+
+// ---------------------------------------------------------------------------
+// Free RSVP — an event flagged free:true in events-data.js (e.g. the weekly
+// run club or Cowork & Connect Thursdays) skips the payment screen entirely.
+// Saves the same way submitApplication()/submitWaitlistEntry() do (local
+// backup + CONFIG.formEndpoint POST), tagged type: "rsvp".
+// ---------------------------------------------------------------------------
+function submitFreeRsvp(event) {
+  const payload = {
+    type: "rsvp",
+    submittedAt: new Date().toISOString(),
+    language: state.lang,
+    eventDate: event.date,
+    eventTitle: (event.title || "").replace(/\n/g, " "),
+    ...state.contact,
+  };
+
+  try {
+    const key = "commonground-rsvps";
+    const existing = JSON.parse(localStorage.getItem(key) || "[]");
+    existing.push(payload);
+    localStorage.setItem(key, JSON.stringify(existing));
+  } catch (err) {
+    // localStorage can fail in private browsing / storage-full states — non-fatal.
+  }
+
+  if (!CONFIG.formEndpoint) return;
+
+  fetch(CONFIG.formEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(payload),
+  }).catch(() => {
+    // Never block the RSVP on a network/save failure.
+  });
+}
+
 waitlistForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const data = new FormData(waitlistForm);
@@ -2083,4 +2061,22 @@ wireCopyButton("copy-wise-btn", CONFIG.wiseTag);
 // ---------------------------------------------------------------------------
 if (window.location.hash === "#approved") {
   showScreen("approved");
+}
+
+// ---------------------------------------------------------------------------
+// Direct link to a specific event — category.html's ticket/RSVP buttons send
+// "index.html?event=YYYY-MM-DD&lang=xx" so a visitor who already picked an
+// event on a category page doesn't have to re-pick it from the generic
+// select-event list. Pre-selects that date and jumps straight to whichever
+// screen select-event-continue would have (day-select, or contact) — see
+// proceedPastSelectEvent() above. Does nothing if the date isn't actually on
+// sale (e.g. a stale/bookmarked link to a past event).
+// ---------------------------------------------------------------------------
+const requestedEventDate = new URLSearchParams(window.location.search).get("event");
+if (requestedEventDate && EVENTS_CONFIG.events.some((event) => event.date === requestedEventDate)) {
+  state.skippedQuestions = true;
+  state.answers = [];
+  state.dayOption = null;
+  state.selectedEvents = [requestedEventDate];
+  proceedPastSelectEvent();
 }

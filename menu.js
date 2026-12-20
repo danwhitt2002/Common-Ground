@@ -105,6 +105,8 @@ const MENU_TRANSLATIONS = {
     applyLink: "Ready to apply? Join Common Ground →",
     playlistNote: "🎵 Each mocktail comes with a corresponding, curated playlist to help you get in the mood before each event",
     playlistLink: "🎵 Listen on Spotify →",
+    "persistentCta.groundsPass": "Want it all? Get the Grounds Pass →",
+    "persistentCta.freeEvent": "New here? Start with a free event →",
   },
   pt: {
     back: "← Voltar",
@@ -113,6 +115,8 @@ const MENU_TRANSLATIONS = {
     applyLink: "Pronto(a) para se inscrever? Junte-se à Common Ground →",
     playlistNote: "🎵 Cada mocktail vem com uma playlist correspondente, com curadoria, para te colocar no clima antes de cada evento",
     playlistLink: "🎵 Ouça no Spotify →",
+    "persistentCta.groundsPass": "Quer tudo? Garanta o Grounds Pass →",
+    "persistentCta.freeEvent": "Novo(a) por aqui? Comece com um evento gratuito →",
   },
   es: {
     back: "← Atrás",
@@ -121,6 +125,8 @@ const MENU_TRANSLATIONS = {
     applyLink: "¿Listo/a para solicitar? Únete a Common Ground →",
     playlistNote: "🎵 Cada mocktail viene con una playlist correspondiente, con curaduría, para ponerte en el ambiente antes de cada evento",
     playlistLink: "🎵 Escucha en Spotify →",
+    "persistentCta.groundsPass": "¿Lo quieres todo? Consigue el Grounds Pass →",
+    "persistentCta.freeEvent": "¿Nuevo/a por aquí? Empieza con un evento gratis →",
   },
 };
 
@@ -198,6 +204,9 @@ function renderMenuPage() {
   ["menu-back-link", "menu-apply-link", "menu-logo-link"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = `index.html?lang=${lang}`;
+  });
+  document.querySelectorAll("[data-events-link-free]").forEach((a) => {
+    a.href = `events.html?filter=free&lang=${lang}`;
   });
 
   categoriesEl.innerHTML = "";
