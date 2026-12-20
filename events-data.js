@@ -101,22 +101,9 @@ const EVENTS_CONFIG = {
       title: "Cowork & Connect Thursdays",
       time: "10am–4pm",
     },
-    {
-      date: "2026-12-12",
-      dateLabel: "12 & 13 December",
-      location: "Beach in Rio de Janeiro — exact spot TBC",
-      category: "move",
-      tag: "From R$40",
-      title: "COMMON GROUND ON THE BEACH\nA Weekend of Movement + Wellness",
-      image: "assets/events/beach-weekend.jpg",
-      dayOptions: [
-        { id: "saturday", label: "Saturday · Yoga on the Beach", price: "R$40", gbp: 6, pixQr: "assets/pix-qr-beach-single.png", wiseQr: "assets/wise-qr-beach-single.png", discountPrice: "R$34", discountGbp: 5, discountPixQr: "assets/pix-qr-discount.png", discountWiseQr: "assets/wise-qr-discount.png" },
-        { id: "sunday", label: "Sunday · Strength Training", price: "R$40", gbp: 6, pixQr: "assets/pix-qr-beach-single.png", wiseQr: "assets/wise-qr-beach-single.png", discountPrice: "R$34", discountGbp: 5, discountPixQr: "assets/pix-qr-discount.png", discountWiseQr: "assets/wise-qr-discount.png" },
-        { id: "weekend", label: "Both Days · Weekend Package", price: "R$60", gbp: 9, pixQr: "assets/pix-qr-beach-weekend.png", wiseQr: "assets/wise-qr-beach-weekend.png", savingsLabel: "Save R$20", discountPrice: "R$51", discountGbp: 8, discountPixQr: "assets/pix-qr-beach-weekend-discount.png", discountWiseQr: "assets/wise-qr-beach-weekend-discount.png" },
-      ],
-    },
   ],
   pastEvents: [
+    { date: "2026-12-12", dateLabel: "12 & 13 December", location: "Beach in Rio de Janeiro — exact spot TBC", category: "move", title: "COMMON GROUND ON THE BEACH\nA Weekend of Movement + Wellness", image: "assets/events/beach-weekend.jpg" },
     { date: "2026-11-28", time: "8pm", location: "blue by MORE", category: "play", title: "Common Ground x blue by MORE\nFIND YOUR MATCH: SPEED DATING + FRIENDING", image: "assets/events/find-your-match.jpg" },
     { date: "2026-11-01", location: "Quiosque Dumaré/Casa Fuego, Copacabana", category: "move", title: "Common Ground x Track & Field\nWellness Morning: COMMON GROUND ON THE BEACH", image: "assets/events/wellness-morning.jpg" },
     { date: "2026-10-04", location: "Ipanema, Posto 9", category: "move", title: "SUNDAY SOCIALS: Common Ground on the Beach", image: "assets/events/beach-social.jpg", imagePosition: "top" },
