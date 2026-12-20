@@ -1,0 +1,146 @@
+export const BRINGS_TO_RIO_OPTIONS = [
+  "🏖️ I'm from Rio (Carioca)",
+  "💼 I moved here for work/digital nomad",
+  "❤️ I moved here for a partner",
+  "🎒 I'm travelling / backpacking",
+  "🎓 I'm studying here",
+  "✨ Something else",
+] as const;
+
+export const HOW_LONG_OPTIONS = [
+  "Just visiting (less than a month)",
+  "A few months",
+  "6–12 months",
+  "1+ year",
+  "I live here",
+] as const;
+
+export const WHY_JOINED_OPTIONS = [
+  "☕ Discover cool new places/cafes in Rio",
+  "🤝 Meet new people",
+  "🌍 Build a more international social circle",
+  "💪 Put myself out of my comfort zone",
+  "🌱 Try new things",
+] as const;
+
+export const HOPING_TO_MEET_OPTIONS = [
+  "🏖️ Cariocas/locals",
+  "💻 Digital nomads",
+  "💕 Romantic connections",
+  "🎒 Backpackers",
+  "💡 Founders/entrepreneurs",
+  "🤗 I'm open to meeting anyone",
+] as const;
+
+export const INTEREST_OPTIONS = [
+  "Running",
+  "Yoga",
+  "Hiking",
+  "Padel",
+  "Surfing",
+  "Beach days",
+  "Cooking",
+  "Live music",
+  "Board games",
+  "Startups & tech",
+  "Photography",
+  "Reading",
+  "Dancing",
+  "Volunteering",
+  "Learning languages",
+  "Travel",
+] as const;
+
+export const LANGUAGE_LEVELS = ["fluent", "conversational", "basic"] as const;
+export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
+
+export const LANGUAGE_LEVEL_LABELS: Record<LanguageLevel, string> = {
+  fluent: "Fluent",
+  conversational: "Conversational",
+  basic: "Basic",
+};
+
+export const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+export interface OnboardingData {
+  email: string;
+  password: string;
+  marketingOptIn: boolean;
+  firstName: string;
+  dobDay: number;
+  dobMonth: number; // 1-12
+  dobYear: number;
+  photoFile: File | null;
+  photoPreviewUrl: string | null;
+  bringsToRio: string;
+  bringsToRioOther: string;
+  howLongInRio: string;
+  hopingToMeet: string[];
+  whyJoined: string[];
+  sensitiveAnswer: string;
+  sensitiveConsent: boolean;
+  interests: string[];
+  languageEn: LanguageLevel | null;
+  languagePt: LanguageLevel | null;
+  bio: string;
+  guestListVisible: boolean;
+  whatsapp: string;
+}
+
+// Static placeholder — JoinPage overwrites dobDay/dobMonth/dobYear on mount
+// (in a useEffect) with today's date so this stays prerender-safe: reading
+// `new Date()` directly during a client component's render is disallowed.
+export function emptyOnboardingData(): OnboardingData {
+  return {
+    email: "",
+    password: "",
+    marketingOptIn: false,
+    firstName: "",
+    dobDay: 1,
+    dobMonth: 1,
+    dobYear: 2000,
+    photoFile: null,
+    photoPreviewUrl: null,
+    bringsToRio: "",
+    bringsToRioOther: "",
+    howLongInRio: "",
+    hopingToMeet: [],
+    whyJoined: [],
+    sensitiveAnswer: "",
+    sensitiveConsent: false,
+    interests: [],
+    languageEn: null,
+    languagePt: null,
+    bio: "",
+    guestListVisible: true,
+    whatsapp: "",
+  };
+}
+
+export function ageFromDob(day: number, month: number, year: number): number {
+  const today = new Date();
+  const dob = new Date(year, month - 1, day);
+  let age = today.getFullYear() - dob.getFullYear();
+  const hasHadBirthdayThisYear =
+    today.getMonth() > dob.getMonth() ||
+    (today.getMonth() === dob.getMonth() && today.getDate() >= dob.getDate());
+  if (!hasHadBirthdayThisYear) age -= 1;
+  return age;
+}
+
+export function daysInMonth(month: number, year: number): number {
+  return new Date(year, month, 0).getDate();
+}
