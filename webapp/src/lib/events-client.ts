@@ -613,6 +613,68 @@ export async function getGuestList(occurrenceId: string, bookings: Booking[]): P
   }));
 }
 
+// The public subset of another member's profile — exactly what the
+// `public_profiles` view exposes in real mode (never sexuality, religion,
+// relationship status, dob, whatsapp, why-joined, or hoping-to-meet).
+export interface PublicProfile {
+  id: string;
+  firstName: string;
+  photoUrl: string | null;
+  age: number | null;
+  country: string;
+  bringsToRio: string;
+  howLongInRio: string;
+  interests: string[];
+  languageEn: string | null;
+  languagePt: string | null;
+  bio: string;
+  instagram: string | null;
+}
+
+export async function getPublicProfile(userId: string): Promise<PublicProfile | null> {
+  if (!isSupabaseConfigured()) {
+    const raw = readJson<Record<string, Record<string, unknown>>>("cg_demo_profiles", {});
+    const p = raw[userId];
+    if (!p || p.guestListVisible === false) return null;
+    return {
+      id: userId,
+      firstName: String(p.firstName ?? ""),
+      photoUrl: (p.photoPreviewUrl as string) ?? null,
+      age: ageFromDobString(
+        p.dobYear && p.dobMonth && p.dobDay
+          ? `${p.dobYear}-${String(p.dobMonth).padStart(2, "0")}-${String(p.dobDay).padStart(2, "0")}`
+          : undefined,
+      ),
+      country: String(p.country ?? ""),
+      bringsToRio: String(p.bringsToRio ?? ""),
+      howLongInRio: String(p.howLongInRio ?? ""),
+      interests: (p.interests as string[]) ?? [],
+      languageEn: (p.languageEn as string) ?? null,
+      languagePt: (p.languagePt as string) ?? null,
+      bio: String(p.bio ?? ""),
+      instagram: p.instagramVisible ? String(p.instagram ?? "") || null : null,
+    };
+  }
+
+  const supabase = createClient();
+  const { data } = await supabase.from("public_profiles").select("*").eq("id", userId).maybeSingle();
+  if (!data || data.guest_list_visible === false) return null;
+  return {
+    id: data.id,
+    firstName: data.first_name,
+    photoUrl: data.photo_url,
+    age: data.age,
+    country: data.country,
+    bringsToRio: data.brings_to_rio,
+    howLongInRio: data.how_long_in_rio,
+    interests: data.interests ?? [],
+    languageEn: data.language_en,
+    languagePt: data.language_pt,
+    bio: data.bio,
+    instagram: data.instagram,
+  };
+}
+
 export async function findBookingByToken(token: string): Promise<Booking | null> {
   const all = await getAllBookings();
   return all.find((b) => b.qrToken === token || b.qrToken.startsWith(token)) ?? null;

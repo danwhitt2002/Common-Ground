@@ -366,7 +366,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
         <div className="mt-4 flex flex-col gap-3">
           {guestList.length === 0 && <p className="text-ink-dim text-sm">No one&rsquo;s booked in yet.</p>}
           {guestList.map((g) => (
-            <div key={g.userId} className="flex items-center gap-3">
+            <Link key={g.userId} href={`/members/${g.userId}`} className="flex items-center gap-3">
               <div className="bg-line flex h-10 w-10 items-center justify-center overflow-hidden rounded-full">
                 {g.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -379,7 +379,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                 {g.firstName}
                 {g.age ? `, ${g.age}` : ""}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       </BottomSheet>
