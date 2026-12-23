@@ -30,11 +30,72 @@ function writeDemoProfile(id: string, data: OnboardingData) {
   try {
     const raw = window.localStorage.getItem(DEMO_PROFILES_KEY);
     const all = raw ? JSON.parse(raw) : {};
-    all[id] = { ...data, photoFile: undefined, photoPreviewUrl: data.photoPreviewUrl };
+    all[id] = {
+      ...data,
+      photoFile: undefined,
+      photoPreviewUrl: data.photoPreviewUrl,
+      createdAt: all[id]?.createdAt ?? new Date().toISOString(),
+    };
     window.localStorage.setItem(DEMO_PROFILES_KEY, JSON.stringify(all));
   } catch {
     // Demo-mode persistence is best-effort only.
   }
+}
+
+export interface MyProfile extends OnboardingData {
+  createdAt: string;
+}
+
+export async function getMyProfile(userId: string): Promise<MyProfile | null> {
+  if (!isSupabaseConfigured()) {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.localStorage.getItem(DEMO_PROFILES_KEY);
+      const all = raw ? JSON.parse(raw) : {};
+      return all[userId] ?? null;
+    } catch {
+      return null;
+    }
+  }
+  const supabase = createClient();
+  const { data } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+  if (!data) return null;
+  return {
+    email: "",
+    password: "",
+    marketingOptIn: data.marketing_opt_in,
+    firstName: data.first_name,
+    dobDay: 0,
+    dobMonth: 0,
+    dobYear: 0,
+    photoFile: null,
+    photoPreviewUrl: data.photo_url,
+    bringsToRio: (data.brings_to_rio ?? [])[0] ?? "",
+    bringsToRioOther: "",
+    howLongInRio: data.how_long_in_rio ?? "",
+    hopingToMeet: data.hoping_to_meet ?? [],
+    whyJoined: data.why_joined ?? [],
+    sensitiveAnswer: data.sensitive_answer ?? "",
+    sensitiveConsent: data.sensitive_consent,
+    interests: data.interests ?? [],
+    languageEn: data.language_en,
+    languagePt: data.language_pt,
+    bio: data.bio ?? "",
+    guestListVisible: data.guest_list_visible,
+    whatsapp: data.whatsapp ?? "",
+    instagram: data.instagram ?? "",
+    instagramVisible: data.instagram_visible,
+    createdAt: data.created_at,
+  };
+}
+
+export async function signOut(): Promise<void> {
+  if (!isSupabaseConfigured()) {
+    window.sessionStorage.removeItem(DEMO_SESSION_KEY);
+    return;
+  }
+  const supabase = createClient();
+  await supabase.auth.signOut();
 }
 
 export interface CurrentUser {

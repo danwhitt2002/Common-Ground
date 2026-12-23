@@ -24,7 +24,7 @@ export default function BottomNav() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors ${
+            className={`font-handwritten flex flex-1 flex-col items-center gap-0.5 py-2.5 text-sm transition-colors ${
               isActive ? "text-accent" : "text-ink-dim"
             }`}
             aria-current={isActive ? "page" : undefined}
