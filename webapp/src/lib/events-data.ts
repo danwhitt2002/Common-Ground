@@ -204,7 +204,7 @@ export function seedEvents(): EventSeries[] {
       description:
         "Bring your laptop, meet whoever else shows up. A new partner cafe or coworking spot each week — location shared the day before.",
       category: "work",
-      accessType: "free_rsvp",
+      accessType: "members_only",
       heroImageUrl: null,
       locationName: "TBC — a different partner cafe each week",
       locationMapsUrl: null,
