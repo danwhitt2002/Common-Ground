@@ -42,6 +42,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   const [spots, setSpots] = useState(1);
   const [guestList, setGuestList] = useState<GuestListEntry[]>([]);
   const [guestSheetOpen, setGuestSheetOpen] = useState(false);
+  const [guestPreviewOpen, setGuestPreviewOpen] = useState(false);
   const [becomeMemberOpen, setBecomeMemberOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -286,7 +287,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
             <AttendeePhotoStack
               count={availability?.confirmedCount ?? 0}
               photos={guestList.map((g) => g.photoUrl)}
-              onClick={() => (viewerIsMember ? setGuestSheetOpen(true) : setBecomeMemberOpen(true))}
+              onClick={() => (viewerIsMember ? setGuestSheetOpen(true) : setGuestPreviewOpen(true))}
             />
           ) : null}
         </div>
@@ -383,10 +384,53 @@ export default function EventDetailClient({ slug }: { slug: string }) {
         </div>
       </BottomSheet>
 
+      <BottomSheet open={guestPreviewOpen} onClose={() => setGuestPreviewOpen(false)}>
+        <h2 className="font-display text-2xl">Who&rsquo;s going</h2>
+        <div className="mt-4 flex flex-col gap-3">
+          {guestList.length === 0 && <p className="text-ink-dim text-sm">No one&rsquo;s booked in yet.</p>}
+          {guestList.slice(0, 3).map((g) => (
+            <div key={g.userId} className="flex items-center gap-3">
+              <div className="bg-line flex h-10 w-10 items-center justify-center overflow-hidden rounded-full">
+                {g.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={g.photoUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span>🙂</span>
+                )}
+              </div>
+              <p className="text-sm">
+                {g.firstName}
+                {g.age ? `, ${g.age}` : ""}
+              </p>
+            </div>
+          ))}
+        </div>
+        {(availability?.confirmedCount ?? 0) > Math.min(3, guestList.length) && (
+          <p className="text-ink-dim mt-3 text-sm">
+            +{(availability?.confirmedCount ?? 0) - Math.min(3, guestList.length)} more going — become a member to
+            see everyone.
+          </p>
+        )}
+        <Link
+          href="/membership"
+          className="bg-accent text-bg mt-4 block rounded-full py-3 text-center text-base font-semibold"
+        >
+          Become a member
+        </Link>
+        <button
+          type="button"
+          onClick={() => setGuestPreviewOpen(false)}
+          className="text-ink-dim mt-2 block w-full py-2 text-center text-sm"
+        >
+          Not now
+        </button>
+      </BottomSheet>
+
       <BottomSheet open={becomeMemberOpen} onClose={() => setBecomeMemberOpen(false)}>
-        <h2 className="font-display text-2xl">Guest list 💙</h2>
+        <h2 className="font-display text-2xl">Members only</h2>
         <p className="text-ink-dim mt-2 text-sm leading-relaxed">
-          Grounds Pass members can see everyone who&rsquo;s going, book members-only events, and more.
+          This one&rsquo;s for Grounds Pass members. Join to book this and every other members-only event, see full
+          guest lists, and more.
         </p>
         <Link
           href="/membership"
