@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import EventCard from "@/components/events/EventCard";
-import { getEvents, getAllBookings, availabilityFor } from "@/lib/events-client";
+import EventHeroCard from "@/components/events/EventHeroCard";
+import UpcomingTeaserRow from "@/components/events/UpcomingTeaserRow";
+import { getEvents, getAllBookings, availabilityFor, getGuestList } from "@/lib/events-client";
 import type { EventSeries, Booking } from "@/lib/events-data";
 
 function nextOccurrence(event: EventSeries) {
@@ -16,16 +18,37 @@ function nextOccurrence(event: EventSeries) {
 export default function EventsPage() {
   const [events, setEvents] = useState<EventSeries[] | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [heroPhotos, setHeroPhotos] = useState<(string | null)[]>([]);
 
   useEffect(() => {
     (async () => {
       const [e, b] = await Promise.all([getEvents(), getAllBookings()]);
       setEvents(e);
       setBookings(b);
+
+      const withNext = e
+        .map((event) => ({ event, occ: nextOccurrence(event) }))
+        .filter((x): x is { event: EventSeries; occ: NonNullable<ReturnType<typeof nextOccurrence>> } =>
+          Boolean(x.occ),
+        )
+        .sort((a, b2) => new Date(a.occ.startsAt).getTime() - new Date(b2.occ.startsAt).getTime());
+      const heroOcc = withNext[0]?.occ;
+      if (heroOcc) {
+        const guestList = await getGuestList(heroOcc.id, b);
+        setHeroPhotos(guestList.map((g) => g.photoUrl));
+      }
     })();
   }, []);
 
   if (!events) return null;
+
+  const withNext = events
+    .map((event) => ({ event, occ: nextOccurrence(event) }))
+    .filter((x): x is { event: EventSeries; occ: NonNullable<ReturnType<typeof nextOccurrence>> } => Boolean(x.occ))
+    .sort((a, b) => new Date(a.occ.startsAt).getTime() - new Date(b.occ.startsAt).getTime());
+
+  const hero = withNext[0];
+  const teased = withNext.slice(1, withNext.length);
 
   const sorted = [...events].sort((a, b) => {
     const aNext = nextOccurrence(a)?.startsAt ?? "9999";
@@ -40,7 +63,22 @@ export default function EventsPage() {
         Run clubs, supper clubs, cowork mornings, and parties.
       </p>
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      {hero && (
+        <div className="mt-6">
+          <EventHeroCard
+            event={hero.event}
+            occurrence={hero.occ}
+            availability={availabilityFor(hero.event, hero.occ, bookings)}
+            attendeePhotos={heroPhotos}
+          />
+          <UpcomingTeaserRow events={teased.map((t) => t.event)} />
+        </div>
+      )}
+
+      <h2 id="all-events" className="font-display mt-8 text-2xl">
+        All events
+      </h2>
+      <div className="mt-3 grid grid-cols-2 gap-3">
         {sorted.map((event) => {
           const occ = nextOccurrence(event);
           return (

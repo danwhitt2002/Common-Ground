@@ -147,6 +147,8 @@ export async function submitProfile(
     bio: data.bio,
     guest_list_visible: data.guestListVisible,
     whatsapp: data.whatsapp || null,
+    instagram: data.instagram || null,
+    instagram_visible: data.instagramVisible,
     marketing_opt_in: data.marketingOptIn,
   });
   if (error) return { ok: false, message: error.message };

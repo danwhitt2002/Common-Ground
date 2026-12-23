@@ -477,6 +477,25 @@ export default function JoinPage() {
             />
           </div>
 
+          <div className="mt-4">
+            <label className="text-ink-dim mb-1.5 block text-sm">Instagram handle (optional)</label>
+            <input
+              type="text"
+              placeholder="@yourhandle"
+              value={data.instagram}
+              onChange={(e) => update("instagram", e.target.value)}
+              className="border-line bg-card w-full rounded-xl border px-4 py-3 text-base"
+            />
+            <label className="mt-2 flex items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={data.instagramVisible}
+                onChange={(e) => update("instagramVisible", e.target.checked)}
+              />
+              <span className="text-ink-dim">Show my Instagram on my profile</span>
+            </label>
+          </div>
+
           {submitError && <p className="text-error mt-3 text-sm">{submitError}</p>}
         </StepShell>
       );

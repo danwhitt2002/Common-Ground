@@ -98,6 +98,8 @@ export interface OnboardingData {
   bio: string;
   guestListVisible: boolean;
   whatsapp: string;
+  instagram: string;
+  instagramVisible: boolean;
 }
 
 // Static placeholder — JoinPage overwrites dobDay/dobMonth/dobYear on mount
@@ -127,6 +129,8 @@ export function emptyOnboardingData(): OnboardingData {
     bio: "",
     guestListVisible: true,
     whatsapp: "",
+    instagram: "",
+    instagramVisible: false,
   };
 }
 
