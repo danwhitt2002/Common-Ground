@@ -5,6 +5,7 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import {
   CATEGORY_LABELS,
+  formatCents,
   type EventCategory,
   type EventAccessType,
   type EventSeries,
@@ -17,6 +18,7 @@ import {
   createEvent,
   markCheckedIn,
   markNoShow,
+  confirmBookingPayment,
   findBookingByToken,
   getAllProfilesForAdmin,
   setMemberStatus,
@@ -25,7 +27,14 @@ import {
   setAdminDemo,
   type AdminProfileRow,
 } from "@/lib/events-client";
+import { getPendingMemberships, confirmMembership, type PendingMembershipRow } from "@/lib/membership-client";
 import { getCurrentUser, isSupabaseConfigured } from "@/lib/onboarding-client";
+
+const MEMBERSHIP_TIER_LABELS: Record<string, string> = {
+  founding_lifetime: "Founding Member (lifetime)",
+  early: "Grounds Pass — early rate",
+  standard: "Grounds Pass",
+};
 
 const ACCESS_TYPES: { value: EventAccessType; label: string }[] = [
   { value: "free_rsvp", label: "Free RSVP" },
@@ -43,15 +52,22 @@ export default function AdminPage() {
   const [events, setEvents] = useState<EventSeries[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [profiles, setProfiles] = useState<AdminProfileRow[]>([]);
+  const [pendingMemberships, setPendingMemberships] = useState<PendingMembershipRow[]>([]);
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [checkInCode, setCheckInCode] = useState("");
   const [checkInMessage, setCheckInMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [e, b, p] = await Promise.all([getEvents(), getAllBookings(), getAllProfilesForAdmin()]);
+    const [e, b, p, pm] = await Promise.all([
+      getEvents(),
+      getAllBookings(),
+      getAllProfilesForAdmin(),
+      getPendingMemberships(),
+    ]);
     setEvents(e);
     setBookings(b);
     setProfiles(p);
+    setPendingMemberships(pm);
   }, []);
 
   useEffect(() => {
@@ -156,6 +172,14 @@ export default function AdminPage() {
         </div>
         {checkInMessage && <p className="text-accent mt-2 text-sm">{checkInMessage}</p>}
       </section>
+
+      <PendingPaymentsSection
+        events={events}
+        bookings={bookings}
+        profiles={profiles}
+        pendingMemberships={pendingMemberships}
+        onChanged={load}
+      />
 
       <CreateEventForm onCreated={load} />
 
@@ -426,6 +450,98 @@ function CreateEventForm({ onCreated }: { onCreated: () => void }) {
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+interface PendingBookingRow {
+  booking: Booking;
+  event: EventSeries;
+  occurrence: EventSeries["occurrences"][number];
+  firstName: string;
+}
+
+function PendingPaymentsSection({
+  events,
+  bookings,
+  profiles,
+  pendingMemberships,
+  onChanged,
+}: {
+  events: EventSeries[];
+  bookings: Booking[];
+  profiles: AdminProfileRow[];
+  pendingMemberships: PendingMembershipRow[];
+  onChanged: () => void;
+}) {
+  const pendingBookings: PendingBookingRow[] = bookings
+    .filter((b) => b.status === "pending_payment")
+    .flatMap((booking) => {
+      const event = events.find((e) => e.occurrences.some((o) => o.id === booking.occurrenceId));
+      const occurrence = event?.occurrences.find((o) => o.id === booking.occurrenceId);
+      if (!event || !occurrence) return [];
+      const firstName = profiles.find((p) => p.id === booking.userId)?.firstName || booking.userId.slice(0, 10);
+      return [{ booking, event, occurrence, firstName }];
+    });
+
+  const nothingPending = pendingMemberships.length === 0 && pendingBookings.length === 0;
+
+  return (
+    <section className="mt-8">
+      <h2 className="font-display text-2xl">Pending payments</h2>
+      {nothingPending && <p className="text-ink-dim mt-2 text-sm">Nothing waiting on confirmation.</p>}
+
+      <div className="mt-3 flex flex-col gap-2">
+        {pendingMemberships.map(({ membership, firstName }) => (
+          <div
+            key={membership.id}
+            className="border-line bg-card flex items-center justify-between gap-3 rounded-xl border p-3"
+          >
+            <div>
+              <p className="text-sm font-semibold">
+                {firstName} — {MEMBERSHIP_TIER_LABELS[membership.tier] ?? membership.tier}
+              </p>
+              <p className="text-ink-dim text-xs">{formatCents(membership.priceCents)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await confirmMembership(membership.id);
+                onChanged();
+              }}
+              className="bg-accent text-bg shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold"
+            >
+              Confirm
+            </button>
+          </div>
+        ))}
+
+        {pendingBookings.map(({ booking, event, occurrence, firstName }) => (
+          <div
+            key={booking.id}
+            className="border-line bg-card flex items-center justify-between gap-3 rounded-xl border p-3"
+          >
+            <div>
+              <p className="text-sm font-semibold">
+                {firstName} — {event.title}
+              </p>
+              <p className="text-ink-dim text-xs">
+                {formatCents(booking.amountDueCents ?? 0)} · {formatEventDateTime(occurrence.startsAt)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await confirmBookingPayment(booking.id);
+                onChanged();
+              }}
+              className="bg-accent text-bg shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold"
+            >
+              Confirm
+            </button>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

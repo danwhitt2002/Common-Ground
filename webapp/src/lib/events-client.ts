@@ -123,7 +123,9 @@ export function availabilityFor(
 ): Availability {
   const capacity = effectiveCapacity(event, occurrence);
   const confirmedCount = bookings.filter(
-    (b) => b.occurrenceId === occurrence.id && (b.status === "confirmed" || b.status === "checked_in"),
+    (b) =>
+      b.occurrenceId === occurrence.id &&
+      (b.status === "confirmed" || b.status === "checked_in" || b.status === "pending_payment"),
   ).length;
   const remaining = capacity - confirmedCount;
   let label = "Available";
@@ -158,6 +160,7 @@ function rowToBooking(b: Record<string, unknown>): Booking {
     qrToken: b.qr_token as string,
     guestCount: b.guest_count as number,
     isFirstVisit: Boolean(b.is_first_visit),
+    amountDueCents: (b.amount_due_cents as number) ?? null,
     waitlistPosition: (b.waitlist_position as number) ?? null,
     offerExpiresAt: (b.offer_expires_at as string) ?? null,
     bookedAt: b.booked_at as string,
@@ -205,6 +208,7 @@ export async function createBooking(args: {
       qrToken: crypto.randomUUID(),
       guestCount: Math.max(0, spots - 1),
       isFirstVisit,
+      amountDueCents: null,
       waitlistPosition: remaining >= spots ? null : waitlisted.length + 1,
       offerExpiresAt: null,
       bookedAt: new Date().toISOString(),
@@ -233,6 +237,84 @@ export async function createBooking(args: {
     .single();
   if (error || !inserted) return { ok: false, message: error?.message ?? "Something went wrong." };
   return { ok: true, booking: rowToBooking(inserted) };
+}
+
+// A paid-access booking: holds its spot like a confirmed one, but starts as
+// "pending_payment" until an admin confirms the money actually arrived (see
+// the admin pending-payments screen and confirmBookingPayment below).
+export async function createPaidBooking(args: {
+  occurrenceId: string;
+  userId: string;
+  spots: number;
+  unitAmountCents: number;
+}): Promise<{ ok: boolean; booking?: Booking; message?: string }> {
+  const { occurrenceId, userId, spots, unitAmountCents } = args;
+  const amountDueCents = unitAmountCents * spots;
+
+  if (!isSupabaseConfigured()) {
+    const bookings = demoBookings();
+    if (bookings.some((b) => b.occurrenceId === occurrenceId && b.userId === userId && b.status !== "cancelled")) {
+      return { ok: false, message: "You've already got a booking for this date." };
+    }
+    const booking: Booking = {
+      id: crypto.randomUUID(),
+      occurrenceId,
+      userId,
+      status: "pending_payment",
+      qrToken: crypto.randomUUID(),
+      guestCount: Math.max(0, spots - 1),
+      isFirstVisit: false,
+      amountDueCents,
+      waitlistPosition: null,
+      offerExpiresAt: null,
+      bookedAt: new Date().toISOString(),
+      cancelledAt: null,
+      checkedInAt: null,
+    };
+    bookings.push(booking);
+    saveDemoBookings(bookings);
+    return { ok: true, booking };
+  }
+
+  const supabase = createClient();
+  const { data: existing } = await supabase
+    .from("bookings")
+    .select("id")
+    .eq("occurrence_id", occurrenceId)
+    .eq("user_id", userId)
+    .neq("status", "cancelled")
+    .maybeSingle();
+  if (existing) return { ok: false, message: "You've already got a booking for this date." };
+
+  const { data: inserted, error } = await supabase
+    .from("bookings")
+    .insert({
+      occurrence_id: occurrenceId,
+      user_id: userId,
+      status: "pending_payment",
+      guest_count: Math.max(0, spots - 1),
+      is_first_visit: false,
+      amount_due_cents: amountDueCents,
+    })
+    .select()
+    .single();
+  if (error || !inserted) return { ok: false, message: error?.message ?? "Something went wrong." };
+  return { ok: true, booking: rowToBooking(inserted) };
+}
+
+// Admin action: the money has actually arrived — activate the booking.
+export async function confirmBookingPayment(bookingId: string): Promise<{ ok: boolean }> {
+  if (!isSupabaseConfigured()) {
+    const bookings = demoBookings();
+    const booking = bookings.find((b) => b.id === bookingId);
+    if (!booking) return { ok: false };
+    booking.status = "confirmed";
+    saveDemoBookings(bookings);
+    return { ok: true };
+  }
+  const supabase = createClient();
+  const { error } = await supabase.from("bookings").update({ status: "confirmed" }).eq("id", bookingId);
+  return { ok: !error };
 }
 
 async function offerNextWaitlisted(occurrenceId: string, bookings: Booking[]) {
@@ -429,7 +511,7 @@ export async function createEvent(event: Omit<EventSeries, "id" | "occurrences">
 
 export type BookingAction =
   | { kind: "free_rsvp"; label: string }
-  | { kind: "paid_stub"; label: string }
+  | { kind: "paid_stub"; label: string; amountCents: number }
   | { kind: "members_only_block" }
   | { kind: "sign_up_required" };
 
@@ -446,15 +528,31 @@ export function resolveBookingAction(
     case "first_one_free":
       if (!hasVisitedBefore) return { kind: "free_rsvp", label: "Free — your first visit" };
       if (viewerIsMember) return { kind: "free_rsvp", label: "Free for members" };
-      return { kind: "paid_stub", label: `${formatCents(event.dropInPriceCents ?? 0)} drop-in` };
+      return {
+        kind: "paid_stub",
+        label: `${formatCents(event.dropInPriceCents ?? 0)} drop-in`,
+        amountCents: event.dropInPriceCents ?? 0,
+      };
     case "members_go_free":
       if (viewerIsMember) return { kind: "free_rsvp", label: "Free for members" };
-      return { kind: "paid_stub", label: formatCents(event.ticketPriceCents ?? 0) };
+      return {
+        kind: "paid_stub",
+        label: formatCents(event.ticketPriceCents ?? 0),
+        amountCents: event.ticketPriceCents ?? 0,
+      };
     case "member_price":
       if (viewerIsMember) {
-        return { kind: "paid_stub", label: `${formatCents(event.memberPriceCents ?? 0)} member price` };
+        return {
+          kind: "paid_stub",
+          label: `${formatCents(event.memberPriceCents ?? 0)} member price`,
+          amountCents: event.memberPriceCents ?? 0,
+        };
       }
-      return { kind: "paid_stub", label: formatCents(event.ticketPriceCents ?? 0) };
+      return {
+        kind: "paid_stub",
+        label: formatCents(event.ticketPriceCents ?? 0),
+        amountCents: event.ticketPriceCents ?? 0,
+      };
     case "members_only":
       if (viewerIsMember) return { kind: "free_rsvp", label: "Included for members" };
       return { kind: "members_only_block" };

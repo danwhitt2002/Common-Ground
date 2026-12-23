@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import BottomSheet from "@/components/BottomSheet";
+import CheckoutScreen from "@/components/CheckoutScreen";
 import AttendeePhotoStack from "@/components/events/AttendeePhotoStack";
 import {
   CATEGORY_BADGE_CLASSES,
@@ -22,6 +23,7 @@ import {
   hasVisitedSeries,
   resolveBookingAction,
   createBooking,
+  createPaidBooking,
   cancelBooking,
   getGuestList,
   isMember,
@@ -121,6 +123,33 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   const action = resolveBookingAction(event, Boolean(user), viewerIsMember, hasVisitedBefore);
   const soldOut = Boolean(availability && availability.remaining <= 0);
 
+  if (existingBooking?.status === "pending_payment") {
+    return (
+      <div className="flex min-h-dvh flex-col pb-10">
+        <PageHeader />
+        <div className="px-6">
+          <Link href="/" className="text-ink-dim">
+            ← Back
+          </Link>
+          <h1 className="font-display mt-2 text-3xl">{event.title}</h1>
+          {selectedOccurrence && (
+            <p className="text-ink-dim mt-1 text-sm">{formatEventDateTime(selectedOccurrence.startsAt)}</p>
+          )}
+        </div>
+        <CheckoutScreen
+          title={`${event.title} ticket`}
+          amountCents={existingBooking.amountDueCents ?? 0}
+          onConfirmPaid={async () => {}}
+          onCancel={async () => {
+            await cancelBooking(existingBooking.id);
+            await load();
+          }}
+          onDone={load}
+        />
+      </div>
+    );
+  }
+
   async function handleReserve() {
     if (action.kind === "sign_up_required") {
       router.push("/join");
@@ -131,9 +160,21 @@ export default function EventDetailClient({ slug }: { slug: string }) {
       return;
     }
     if (action.kind === "paid_stub") {
-      setActionMessage(
-        "Paid checkout is coming in a future update — for now, reach out to us directly to book this one.",
-      );
+      if (!selectedOccurrenceId || !user) return;
+      setSubmitting(true);
+      setActionMessage(null);
+      const result = await createPaidBooking({
+        occurrenceId: selectedOccurrenceId,
+        userId: user.id,
+        spots,
+        unitAmountCents: action.amountCents,
+      });
+      setSubmitting(false);
+      if (!result.ok) {
+        setActionMessage(result.message ?? "Something went wrong — try again.");
+        return;
+      }
+      await load();
       return;
     }
     if (!selectedOccurrenceId || !user || !event) return;

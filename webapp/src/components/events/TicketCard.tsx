@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import TicketQrCode from "@/components/events/TicketQrCode";
-import { CATEGORY_BADGE_CLASSES, CATEGORY_ICONS, type Booking, type EventSeries } from "@/lib/events-data";
+import { CATEGORY_BADGE_CLASSES, CATEGORY_ICONS, formatCents, type Booking, type EventSeries } from "@/lib/events-data";
 import { formatEventDateTime } from "@/lib/format-date";
 
 const STATUS_BADGE: Record<Booking["status"], string | null> = {
   confirmed: null,
+  pending_payment: "Payment pending",
   waitlisted: "On waitlist",
   waitlist_offered: "Spot offered",
   cancelled: null,
@@ -120,6 +121,21 @@ export default function TicketCard({
                   </button>
                 )}
               </div>
+            </div>
+          ) : booking.status === "pending_payment" ? (
+            <div className="mt-4">
+              <p className="text-ink-dim text-sm leading-relaxed">
+                {booking.amountDueCents ? formatCents(booking.amountDueCents) : "Payment"} awaiting confirmation —
+                we’ll activate your QR code once it’s approved.
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onCancel}
+                className="border-line mt-3 rounded-full border px-4 py-2 text-sm font-semibold disabled:opacity-40"
+              >
+                Cancel booking
+              </button>
             </div>
           ) : booking.status === "waitlisted" ? (
             <button

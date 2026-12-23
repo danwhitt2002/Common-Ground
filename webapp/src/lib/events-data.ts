@@ -9,6 +9,7 @@ export type EventCategory = "move" | "work" | "eat" | "play" | "celebrate";
 
 export type BookingStatus =
   | "confirmed"
+  | "pending_payment"
   | "waitlisted"
   | "waitlist_offered"
   | "cancelled"
@@ -51,6 +52,7 @@ export interface Booking {
   qrToken: string;
   guestCount: number;
   isFirstVisit: boolean;
+  amountDueCents: number | null; // set only for a paid-access booking awaiting manual payment confirmation
   waitlistPosition: number | null;
   offerExpiresAt: string | null;
   bookedAt: string;
