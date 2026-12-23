@@ -11,6 +11,9 @@ import {
   HOW_LONG_OPTIONS,
   WHY_JOINED_OPTIONS,
   HOPING_TO_MEET_OPTIONS,
+  SEXUALITY_OPTIONS,
+  RELIGION_OPTIONS,
+  RELATIONSHIP_STATUS_OPTIONS,
   INTEREST_OPTIONS,
   LANGUAGE_LEVELS,
   LANGUAGE_LEVEL_LABELS,
@@ -28,7 +31,7 @@ import {
   type CurrentUser,
 } from "@/lib/onboarding-client";
 
-const TOTAL_STEPS = 12;
+const TOTAL_STEPS = 13;
 
 export default function JoinPage() {
   const router = useRouter();
@@ -276,15 +279,36 @@ export default function JoinPage() {
         </StepShell>
       );
 
-    case 4: {
-      const isOther = data.bringsToRio === "✨ Something else";
+    case 4:
       return (
         <StepShell
           step={5}
           totalSteps={TOTAL_STEPS}
-          title="What brings you to Rio?"
+          title="Which country are you from?"
           onBack={() => setStep(3)}
           onNext={() => setStep(5)}
+          nextDisabled={!data.country.trim()}
+        >
+          <input
+            autoFocus
+            type="text"
+            placeholder="Country"
+            value={data.country}
+            onChange={(e) => update("country", e.target.value)}
+            className="border-line bg-card w-full rounded-xl border px-4 py-3 text-base"
+          />
+        </StepShell>
+      );
+
+    case 5: {
+      const isOther = data.bringsToRio === "✨ Something else";
+      return (
+        <StepShell
+          step={6}
+          totalSteps={TOTAL_STEPS}
+          title="What brings you to Rio?"
+          onBack={() => setStep(4)}
+          onNext={() => setStep(6)}
           nextDisabled={!data.bringsToRio || (isOther && !data.bringsToRioOther.trim())}
         >
           <SingleChoiceList
@@ -306,14 +330,14 @@ export default function JoinPage() {
       );
     }
 
-    case 5:
+    case 6:
       return (
         <StepShell
-          step={6}
+          step={7}
           totalSteps={TOTAL_STEPS}
           title="How long are you in Rio?"
-          onBack={() => setStep(4)}
-          onNext={() => setStep(6)}
+          onBack={() => setStep(5)}
+          onNext={() => setStep(7)}
           nextDisabled={!data.howLongInRio}
         >
           <SingleChoiceList
@@ -324,15 +348,15 @@ export default function JoinPage() {
         </StepShell>
       );
 
-    case 6:
+    case 7:
       return (
         <StepShell
-          step={7}
+          step={8}
           totalSteps={TOTAL_STEPS}
           title="Who are you hoping to meet through Common Ground?"
           subtitle="Private — only used to help us match you well, never shown on your profile."
-          onBack={() => setStep(5)}
-          onNext={() => setStep(7)}
+          onBack={() => setStep(6)}
+          onNext={() => setStep(8)}
           nextDisabled={data.hopingToMeet.length === 0}
         >
           <MultiChoiceList
@@ -343,15 +367,15 @@ export default function JoinPage() {
         </StepShell>
       );
 
-    case 7:
+    case 8:
       return (
         <StepShell
-          step={8}
+          step={9}
           totalSteps={TOTAL_STEPS}
           title="Why do you want to join Common Ground?"
           subtitle="Private — only used to help us match you well, never shown on your profile."
-          onBack={() => setStep(6)}
-          onNext={() => setStep(8)}
+          onBack={() => setStep(7)}
+          onNext={() => setStep(9)}
           nextDisabled={data.whyJoined.length === 0}
         >
           <MultiChoiceList
@@ -362,40 +386,57 @@ export default function JoinPage() {
         </StepShell>
       );
 
-    case 8:
-      return (
-        <StepShell
-          step={9}
-          totalSteps={TOTAL_STEPS}
-          title="Anything else that would help us match you well?"
-          subtitle="Completely optional — for example sexuality or relationship status, if relevant to who you'd like to meet. Private, used for matching only, and never shown on your profile."
-          onBack={() => setStep(7)}
-          onNext={() => setStep(9)}
-        >
-          <textarea
-            placeholder="Optional"
-            value={data.sensitiveAnswer}
-            onChange={(e) =>
-              setData((d) => ({ ...d, sensitiveAnswer: e.target.value, sensitiveConsent: true }))
-            }
-            rows={3}
-            className="border-line bg-card w-full rounded-xl border px-4 py-3 text-base"
-          />
-          <p className="text-ink-dim mt-2 text-xs">
-            By writing an answer here, you consent to Common Ground storing it for matching purposes
-            only, per LGPD.
-          </p>
-        </StepShell>
-      );
-
     case 9:
       return (
         <StepShell
           step={10}
           totalSteps={TOTAL_STEPS}
-          title="Interests & languages"
+          title="Anything else that would help us match you well?"
+          subtitle="All completely optional — pick 'Prefer not to say' to skip any of these. Private, used for matching only."
           onBack={() => setStep(8)}
           onNext={() => setStep(10)}
+        >
+          <p className="text-ink-dim mb-2 text-sm">Sexuality</p>
+          <SingleChoiceList
+            options={SEXUALITY_OPTIONS}
+            selected={data.sexuality}
+            onSelect={(v) => update("sexuality", v)}
+          />
+          {data.sexuality && data.sexuality !== "Prefer not to say" && (
+            <label className="mt-2 flex items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={data.sexualityVisible}
+                onChange={(e) => update("sexualityVisible", e.target.checked)}
+              />
+              <span className="text-ink-dim">Show my sexuality on my profile</span>
+            </label>
+          )}
+
+          <p className="text-ink-dim mt-6 mb-2 text-sm">Religion</p>
+          <SingleChoiceList
+            options={RELIGION_OPTIONS}
+            selected={data.religion}
+            onSelect={(v) => update("religion", v)}
+          />
+
+          <p className="text-ink-dim mt-6 mb-2 text-sm">Relationship status</p>
+          <SingleChoiceList
+            options={RELATIONSHIP_STATUS_OPTIONS}
+            selected={data.relationshipStatus}
+            onSelect={(v) => update("relationshipStatus", v)}
+          />
+        </StepShell>
+      );
+
+    case 10:
+      return (
+        <StepShell
+          step={11}
+          totalSteps={TOTAL_STEPS}
+          title="Interests & languages"
+          onBack={() => setStep(9)}
+          onNext={() => setStep(11)}
           nextDisabled={!data.languageEn || !data.languagePt}
         >
           <p className="text-ink-dim mb-2 text-sm">What are you into?</p>
@@ -413,20 +454,20 @@ export default function JoinPage() {
         </StepShell>
       );
 
-    case 10:
+    case 11:
       return (
         <StepShell
-          step={11}
+          step={12}
           totalSteps={TOTAL_STEPS}
           title="Tell us about yourself"
-          subtitle="A couple of sentences — this shows on your profile."
-          onBack={() => setStep(9)}
-          onNext={() => setStep(11)}
+          subtitle="Just a couple of sentences for your profile — what you do, and maybe a fun fact."
+          onBack={() => setStep(10)}
+          onNext={() => setStep(12)}
           nextDisabled={data.bio.trim().length < 10}
         >
           <textarea
             autoFocus
-            placeholder="Describe yourself in a few sentences."
+            placeholder={'e.g. "I\u2019m a graphic designer who moved here for the surf. Fun fact: I once got lost for 6 hours on a hike and still made it back before dark."'}
             value={data.bio}
             onChange={(e) => update("bio", e.target.value)}
             rows={5}
@@ -435,14 +476,14 @@ export default function JoinPage() {
         </StepShell>
       );
 
-    case 11:
+    case 12:
       return (
         <StepShell
-          step={12}
+          step={13}
           totalSteps={TOTAL_STEPS}
           title="Last thing — your guest list"
           subtitle="When you book an event, other members can see who's going. Want to be included in that list?"
-          onBack={() => setStep(10)}
+          onBack={() => setStep(11)}
           onNext={handleFinalSubmit}
           nextLabel="Join Common Ground"
           nextLoading={submitting}

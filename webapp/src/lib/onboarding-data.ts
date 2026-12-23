@@ -1,3 +1,35 @@
+export const SEXUALITY_OPTIONS = [
+  "Straight",
+  "Gay",
+  "Lesbian",
+  "Bisexual",
+  "Pansexual",
+  "Asexual",
+  "Questioning",
+  "Something else",
+  "Prefer not to say",
+] as const;
+
+export const RELIGION_OPTIONS = [
+  "Christian",
+  "Muslim",
+  "Jewish",
+  "Hindu",
+  "Buddhist",
+  "Spiritual (not religious)",
+  "Atheist / agnostic",
+  "Something else",
+  "Prefer not to say",
+] as const;
+
+export const RELATIONSHIP_STATUS_OPTIONS = [
+  "Single",
+  "In a relationship",
+  "Married",
+  "It's complicated",
+  "Prefer not to say",
+] as const;
+
 export const BRINGS_TO_RIO_OPTIONS = [
   "🏖️ I'm from Rio (Carioca)",
   "💼 I moved here for work/digital nomad",
@@ -86,13 +118,16 @@ export interface OnboardingData {
   dobYear: number;
   photoFile: File | null;
   photoPreviewUrl: string | null;
+  country: string;
   bringsToRio: string;
   bringsToRioOther: string;
   howLongInRio: string;
   hopingToMeet: string[];
   whyJoined: string[];
-  sensitiveAnswer: string;
-  sensitiveConsent: boolean;
+  sexuality: string;
+  sexualityVisible: boolean;
+  religion: string;
+  relationshipStatus: string;
   interests: string[];
   languageEn: LanguageLevel | null;
   languagePt: LanguageLevel | null;
@@ -117,13 +152,16 @@ export function emptyOnboardingData(): OnboardingData {
     dobYear: 2000,
     photoFile: null,
     photoPreviewUrl: null,
+    country: "",
     bringsToRio: "",
     bringsToRioOther: "",
     howLongInRio: "",
     hopingToMeet: [],
     whyJoined: [],
-    sensitiveAnswer: "",
-    sensitiveConsent: false,
+    sexuality: "",
+    sexualityVisible: false,
+    religion: "",
+    relationshipStatus: "",
     interests: [],
     languageEn: null,
     languagePt: null,

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   LANGUAGE_LEVEL_LABELS,
+  ageFromDob,
   type LanguageLevel,
 } from "@/lib/onboarding-data";
 import { getCurrentUser, getMyProfile, signOut, type MyProfile } from "@/lib/onboarding-client";
@@ -15,6 +16,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [daysAgo, setDaysAgo] = useState(0);
+  const [age, setAge] = useState<number | null>(null);
   const [eventsBeenTo, setEventsBeenTo] = useState(0);
   const [member, setMember] = useState(false);
 
@@ -29,6 +31,7 @@ export default function ProfilePage() {
     if (p) {
       const createdMs = p.createdAt ? new Date(p.createdAt).getTime() : NaN;
       setDaysAgo(Number.isFinite(createdMs) ? Math.max(0, Math.floor((Date.now() - createdMs) / 86400000)) : 0);
+      setAge(p.dobDay && p.dobMonth && p.dobYear ? ageFromDob(p.dobDay, p.dobMonth, p.dobYear) : null);
     }
     const bookings = await getBookingsForUser(user.id);
     setEventsBeenTo(bookings.filter((b) => b.status === "checked_in").length);
@@ -93,16 +96,23 @@ export default function ProfilePage() {
         </div>
 
         <div className="mt-4 flex items-center gap-2">
-          <h1 className="font-display text-4xl">{profile.firstName}</h1>
+          <h1 className="font-display text-4xl">
+            {profile.firstName}
+            {age !== null && <span className="text-ink-dim">, {age}</span>}
+          </h1>
           {member && (
             <span className="bg-accent/20 text-accent rounded-full px-2.5 py-1 text-xs font-semibold">
               Member 💙
             </span>
           )}
         </div>
+        {profile.country && <p className="text-ink-dim mt-1 text-base">{profile.country}</p>}
         {profile.bringsToRio && <p className="text-ink-dim mt-1 text-base">{profile.bringsToRio}</p>}
         {profile.instagramVisible && profile.instagram && (
           <p className="text-accent mt-1 text-sm font-semibold">@{profile.instagram.replace(/^@/, "")}</p>
+        )}
+        {profile.sexualityVisible && profile.sexuality && profile.sexuality !== "Prefer not to say" && (
+          <p className="text-ink-dim mt-1 text-sm">{profile.sexuality}</p>
         )}
 
         {profile.bio && <p className="mt-4 text-base leading-relaxed">{profile.bio}</p>}
