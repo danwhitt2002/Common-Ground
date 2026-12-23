@@ -23,6 +23,15 @@ const BENEFITS = [
   "Priority seating at Common Table dinners",
 ];
 
+// Placeholder — no real partners confirmed yet. This is only here so the
+// section's layout can be previewed; replace with real partners (or remove
+// entirely) once something is actually signed.
+const EXAMPLE_PARTNERS = [
+  { name: "Example Café", discount: "10% off" },
+  { name: "Example Studio", discount: "Free trial class" },
+  { name: "Example Coworking Space", discount: "1 free day pass" },
+];
+
 const TIER_LABELS: Record<Membership["tier"], string> = {
   founding_lifetime: "Founding Member",
   early: "Grounds Pass — early rate",
@@ -153,6 +162,24 @@ export default function MembershipPage() {
           ))}
         </ul>
 
+        <div className="mt-8">
+          <h2 className="font-display text-xl">Partner perks</h2>
+          <p className="text-ink-dim mt-1 text-xs">
+            Show your digital member card at checkout to redeem. (Example list — no partners confirmed yet.)
+          </p>
+          <div className="mt-3 flex flex-col gap-2">
+            {EXAMPLE_PARTNERS.map((p) => (
+              <div
+                key={p.name}
+                className="border-line bg-card flex items-center justify-between rounded-xl border px-4 py-3"
+              >
+                <span className="text-sm font-semibold">{p.name}</span>
+                <span className="text-accent text-sm font-semibold">{p.discount}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {!isLifetime && (
           <button
             onClick={() => setCancelOpen(true)}
@@ -246,6 +273,27 @@ export default function MembershipPage() {
           </li>
         ))}
       </ul>
+
+      <div className="mt-8">
+        <h2 className="font-display text-xl">Partner perks</h2>
+        <p className="text-ink-dim mt-1 text-xs">
+          (Example list — no partners confirmed yet.)
+        </p>
+        <div className="mt-3 flex flex-col gap-2">
+          {EXAMPLE_PARTNERS.map((p) => (
+            <div
+              key={p.name}
+              className="border-line bg-card flex items-center justify-between rounded-xl border px-4 py-3"
+            >
+              <span className="text-sm font-semibold">{p.name}</span>
+              <span className="text-ink-dim bg-line rounded-full px-2 py-0.5 text-xs font-semibold blur-[3px] select-none">
+                XX% off
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="text-ink-dim mt-2 text-xs">Become a member to see your discount.</p>
+      </div>
     </div>
   );
 }
