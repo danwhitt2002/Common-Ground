@@ -51,10 +51,11 @@ export const INTEREST_OPTIONS = [
   "Travel",
 ] as const;
 
-export const LANGUAGE_LEVELS = ["fluent", "conversational", "basic"] as const;
+export const LANGUAGE_LEVELS = ["native", "fluent", "conversational", "basic"] as const;
 export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
 
 export const LANGUAGE_LEVEL_LABELS: Record<LanguageLevel, string> = {
+  native: "Native",
   fluent: "Fluent",
   conversational: "Conversational",
   basic: "Basic",

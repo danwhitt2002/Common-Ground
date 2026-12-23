@@ -513,13 +513,13 @@ function LanguageLevelRow({
   onChange: (v: LanguageLevel) => void;
 }) {
   return (
-    <div className="flex gap-2">
+    <div className="grid grid-cols-2 gap-2">
       {LANGUAGE_LEVELS.map((level) => (
         <button
           key={level}
           type="button"
           onClick={() => onChange(level)}
-          className={`flex-1 rounded-xl border px-3 py-2.5 text-sm transition-colors ${
+          className={`rounded-xl border px-3 py-2.5 text-sm transition-colors ${
             value === level ? "border-accent bg-accent/10 text-ink" : "border-line text-ink-dim"
           }`}
         >
