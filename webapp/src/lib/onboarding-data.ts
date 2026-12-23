@@ -125,7 +125,6 @@ export interface OnboardingData {
   hopingToMeet: string[];
   whyJoined: string[];
   sexuality: string;
-  sexualityVisible: boolean;
   religion: string;
   relationshipStatus: string;
   interests: string[];
@@ -159,7 +158,6 @@ export function emptyOnboardingData(): OnboardingData {
     hopingToMeet: [],
     whyJoined: [],
     sexuality: "",
-    sexualityVisible: false,
     religion: "",
     relationshipStatus: "",
     interests: [],

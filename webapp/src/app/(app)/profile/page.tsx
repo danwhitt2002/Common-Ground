@@ -111,9 +111,6 @@ export default function ProfilePage() {
         {profile.instagramVisible && profile.instagram && (
           <p className="text-accent mt-1 text-sm font-semibold">@{profile.instagram.replace(/^@/, "")}</p>
         )}
-        {profile.sexualityVisible && profile.sexuality && profile.sexuality !== "Prefer not to say" && (
-          <p className="text-ink-dim mt-1 text-sm">{profile.sexuality}</p>
-        )}
 
         {profile.bio && <p className="mt-4 text-base leading-relaxed">{profile.bio}</p>}
 

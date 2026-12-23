@@ -391,8 +391,8 @@ export default function JoinPage() {
         <StepShell
           step={10}
           totalSteps={TOTAL_STEPS}
-          title="Anything else that would help us match you well?"
-          subtitle="All completely optional — pick 'Prefer not to say' to skip any of these. Private, used for matching only."
+          title="A couple more optional questions"
+          subtitle="Helps us curate some of our events. Optional, and never shown on your profile."
           onBack={() => setStep(8)}
           onNext={() => setStep(10)}
         >
@@ -402,16 +402,6 @@ export default function JoinPage() {
             selected={data.sexuality}
             onSelect={(v) => update("sexuality", v)}
           />
-          {data.sexuality && data.sexuality !== "Prefer not to say" && (
-            <label className="mt-2 flex items-center gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                checked={data.sexualityVisible}
-                onChange={(e) => update("sexualityVisible", e.target.checked)}
-              />
-              <span className="text-ink-dim">Show my sexuality on my profile</span>
-            </label>
-          )}
 
           <p className="text-ink-dim mt-6 mb-2 text-sm">Religion</p>
           <SingleChoiceList
