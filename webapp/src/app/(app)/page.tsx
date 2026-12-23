@@ -40,7 +40,7 @@ export default function EventsPage() {
         Run clubs, supper clubs, cowork mornings, and parties.
       </p>
 
-      <div className="mt-6 flex flex-col gap-4">
+      <div className="mt-6 grid grid-cols-2 gap-3">
         {sorted.map((event) => {
           const occ = nextOccurrence(event);
           return (

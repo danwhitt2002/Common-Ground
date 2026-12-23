@@ -105,6 +105,23 @@ export function priceBadge(event: EventSeries): string {
   }
 }
 
+// A one-line version for tight spaces (the square event tiles) — the full
+// members-price breakdown from priceBadge() shows on the event detail page.
+export function priceBadgeShort(event: EventSeries): string {
+  switch (event.accessType) {
+    case "free_rsvp":
+      return "Free";
+    case "first_one_free":
+      return "First free";
+    case "members_go_free":
+      return event.ticketPriceCents ? formatCents(event.ticketPriceCents) : "Members free";
+    case "member_price":
+      return event.ticketPriceCents ? formatCents(event.ticketPriceCents) : "Discount";
+    case "members_only":
+      return "Members";
+  }
+}
+
 function nextWeekday(targetDow: number, weeksAhead: number, hour: number, minute = 0): string {
   const now = new Date();
   const d = new Date(now);

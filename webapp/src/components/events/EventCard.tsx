@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { EventSeries } from "@/lib/events-data";
-import { CATEGORY_BADGE_CLASSES, CATEGORY_ICONS, CATEGORY_LABELS, priceBadge } from "@/lib/events-data";
-import { formatEventDateTime } from "@/lib/format-date";
+import { CATEGORY_BADGE_CLASSES, CATEGORY_ICONS, priceBadgeShort } from "@/lib/events-data";
+import { formatEventDate } from "@/lib/format-date";
 import type { Availability } from "@/lib/events-client";
 
 export default function EventCard({
@@ -14,31 +14,41 @@ export default function EventCard({
   availability: Availability | null;
 }) {
   return (
-    <Link
-      href={`/events/${event.slug}`}
-      className="border-line bg-card block rounded-2xl border p-4"
-    >
-      <div className="flex items-center gap-2">
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${CATEGORY_BADGE_CLASSES[event.category]}`}>
-          {CATEGORY_ICONS[event.category]} {CATEGORY_LABELS[event.category]}
+    <Link href={`/events/${event.slug}`} className="relative block aspect-square overflow-hidden rounded-2xl">
+      {event.heroImageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={event.heroImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div
+          className={`absolute inset-0 flex items-center justify-center text-5xl ${CATEGORY_BADGE_CLASSES[event.category]}`}
+        >
+          {CATEGORY_ICONS[event.category]}
+        </div>
+      )}
+
+      <div
+        className="absolute inset-0"
+        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.05) 55%, transparent 75%)" }}
+      />
+
+      {availability && availability.label !== "Available" && (
+        <span
+          className={`absolute top-2.5 right-2.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            availability.label === "Sold out" ? "bg-error/90 text-bg" : "bg-accent/90 text-bg"
+          }`}
+        >
+          {availability.label}
         </span>
-        {availability && availability.label !== "Available" && (
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-              availability.label === "Sold out" ? "bg-error/20 text-error" : "bg-accent/20 text-accent"
-            }`}
-          >
-            {availability.label}
-          </span>
-        )}
-      </div>
-      <h3 className="font-display mt-3 text-2xl">{event.title}</h3>
-      {event.subtitle && <p className="text-ink-dim mt-0.5 text-sm">{event.subtitle}</p>}
-      <div className="mt-3 flex items-center justify-between">
-        <p className="text-ink-dim text-sm">
-          {nextOccurrenceStartsAt ? formatEventDateTime(nextOccurrenceStartsAt) : "Dates TBC"}
-        </p>
-        <p className="text-accent text-sm font-semibold">{priceBadge(event)}</p>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 p-3">
+        <h3 className="font-display line-clamp-2 text-xl leading-tight text-white">{event.title}</h3>
+        <div className="mt-1 flex items-center justify-between gap-1.5">
+          <p className="truncate text-xs text-white/80">
+            {nextOccurrenceStartsAt ? formatEventDate(nextOccurrenceStartsAt) : "TBC"}
+          </p>
+          <p className="text-accent shrink-0 text-xs font-semibold whitespace-nowrap">{priceBadgeShort(event)}</p>
+        </div>
       </div>
     </Link>
   );
