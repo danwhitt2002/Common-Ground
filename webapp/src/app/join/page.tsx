@@ -247,10 +247,10 @@ export default function JoinPage() {
           step={4}
           totalSteps={TOTAL_STEPS}
           title="Add a profile photo"
-          subtitle="Helps other members recognize you at events."
+          subtitle="Required — helps other members recognize you at events."
           onBack={() => setStep(2)}
           onNext={() => setStep(4)}
-          nextLabel={data.photoFile ? "Continue" : "Skip for now"}
+          nextDisabled={!data.photoFile}
         >
           <div className="flex flex-col items-center">
             <label className="border-line bg-card relative flex h-32 w-32 cursor-pointer items-center justify-center overflow-hidden rounded-full border">
