@@ -1,11 +1,12 @@
 -- Sexuality stays private/matching-only, like religion and relationship
 -- status — no public-visibility option after all.
 
+-- Drop the view before the column it depends on, then recreate it.
+drop view if exists public.public_profiles;
+
 alter table public.profiles drop column if exists sexuality_visible;
 
 comment on column public.profiles.sexuality is 'Optional, LGPD sensitive-category data. Private/matching-only — no public-visibility option.';
-
-drop view if exists public.public_profiles;
 
 create view public.public_profiles
 with (security_invoker = false) as
