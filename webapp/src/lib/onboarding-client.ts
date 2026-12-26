@@ -147,7 +147,11 @@ export async function signUpWithEmail(email: string, password: string): Promise<
     return { status: "signed_in", user };
   }
   const supabase = createClient();
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+  });
   if (error) return { status: "error", message: error.message };
   if (data.session && data.user) {
     return { status: "signed_in", user: { id: data.user.id, email: data.user.email ?? email } };
