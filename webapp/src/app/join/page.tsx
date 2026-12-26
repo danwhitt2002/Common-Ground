@@ -367,7 +367,8 @@ export default function JoinPage() {
         </StepShell>
       );
 
-    case 8:
+    case 8: {
+      const isOther = data.whyJoined.includes("✨ Something else");
       return (
         <StepShell
           step={9}
@@ -376,15 +377,26 @@ export default function JoinPage() {
           subtitle="Private — only used to help us match you well, never shown on your profile."
           onBack={() => setStep(7)}
           onNext={() => setStep(9)}
-          nextDisabled={data.whyJoined.length === 0}
+          nextDisabled={data.whyJoined.length === 0 || (isOther && !data.whyJoinedOther.trim())}
         >
           <MultiChoiceList
             options={WHY_JOINED_OPTIONS}
             selected={data.whyJoined}
             onToggle={(v) => toggleInArray("whyJoined", v)}
           />
+          {isOther && (
+            <input
+              autoFocus
+              type="text"
+              placeholder="Tell us more"
+              value={data.whyJoinedOther}
+              onChange={(e) => update("whyJoinedOther", e.target.value)}
+              className="border-line bg-card mt-3 w-full rounded-xl border px-4 py-3 text-base"
+            />
+          )}
         </StepShell>
       );
+    }
 
     case 9:
       return (

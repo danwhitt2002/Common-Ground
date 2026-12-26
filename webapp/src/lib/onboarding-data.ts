@@ -48,11 +48,12 @@ export const HOW_LONG_OPTIONS = [
 ] as const;
 
 export const WHY_JOINED_OPTIONS = [
-  "☕ Discover cool new places/cafes in Rio",
+  "🧭 Explore Rio beyond the typical tourist spots",
+  "🏠 Feel more at home and build a routine in Rio",
   "🤝 Meet new people",
   "🌍 Build a more international social circle",
-  "💪 Put myself out of my comfort zone",
-  "🌱 Try new things",
+  "💪 Push myself out of my comfort zone, try new things",
+  "✨ Something else",
 ] as const;
 
 export const HOPING_TO_MEET_OPTIONS = [
@@ -124,6 +125,7 @@ export interface OnboardingData {
   howLongInRio: string;
   hopingToMeet: string[];
   whyJoined: string[];
+  whyJoinedOther: string;
   sexuality: string;
   religion: string;
   relationshipStatus: string;
@@ -157,6 +159,7 @@ export function emptyOnboardingData(): OnboardingData {
     howLongInRio: "",
     hopingToMeet: [],
     whyJoined: [],
+    whyJoinedOther: "",
     sexuality: "",
     religion: "",
     relationshipStatus: "",

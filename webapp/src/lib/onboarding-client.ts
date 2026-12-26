@@ -77,6 +77,7 @@ export async function getMyProfile(userId: string): Promise<MyProfile | null> {
     howLongInRio: data.how_long_in_rio ?? "",
     hopingToMeet: data.hoping_to_meet ?? [],
     whyJoined: data.why_joined ?? [],
+    whyJoinedOther: "",
     sexuality: data.sexuality ?? "",
     religion: data.religion ?? "",
     relationshipStatus: data.relationship_status ?? "",
@@ -191,6 +192,11 @@ export async function submitProfile(
       ? [data.bringsToRioOther]
       : [data.bringsToRio];
 
+  const whyJoined =
+    data.whyJoined.includes("✨ Something else") && data.whyJoinedOther
+      ? data.whyJoined.map((v) => (v === "✨ Something else" ? data.whyJoinedOther : v))
+      : data.whyJoined;
+
   if (!isSupabaseConfigured()) {
     writeDemoProfile(userId, data);
     return { ok: true };
@@ -207,7 +213,7 @@ export async function submitProfile(
     brings_to_rio: bringsToRio,
     how_long_in_rio: data.howLongInRio,
     hoping_to_meet: data.hopingToMeet,
-    why_joined: data.whyJoined,
+    why_joined: whyJoined,
     sexuality: data.sexuality || null,
     religion: data.religion || null,
     relationship_status: data.relationshipStatus || null,
