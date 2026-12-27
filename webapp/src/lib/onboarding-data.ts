@@ -37,7 +37,7 @@ export const RELATIONSHIP_STATUS_OPTIONS = [
   "Single",
   "In a relationship",
   "Married",
-  "It's complicated",
+  "Ficante (situationship)",
   "Prefer not to say",
 ] as const;
 
