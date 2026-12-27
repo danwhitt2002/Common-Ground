@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import StepShell from "@/components/onboarding/StepShell";
 import DOBPicker from "@/components/onboarding/DOBPicker";
+import SingleWheelPicker from "@/components/onboarding/SingleWheelPicker";
 import { SingleChoiceList, MultiChoiceList, TagToggleList } from "@/components/onboarding/OptionList";
 import PageHeader from "@/components/PageHeader";
 import {
@@ -11,8 +12,11 @@ import {
   HOW_LONG_OPTIONS,
   WHY_JOINED_OPTIONS,
   HOPING_TO_MEET_OPTIONS,
-  SEXUALITY_OPTIONS,
-  RELIGION_OPTIONS,
+  SEXUALITY_TOP_OPTIONS,
+  SEXUALITY_LGBTQ_OPTIONS,
+  RELIGION_TOP_OPTIONS,
+  RELIGION_RELIGIOUS_OPTIONS,
+  RELIGION_NOT_RELIGIOUS_OPTIONS,
   RELATIONSHIP_STATUS_OPTIONS,
   INTEREST_OPTIONS,
   LANGUAGE_LEVELS,
@@ -398,7 +402,22 @@ export default function JoinPage() {
       );
     }
 
-    case 9:
+    case 9: {
+      const sexualityBranch =
+        data.sexuality === "Straight" || data.sexuality === "Prefer not to say"
+          ? data.sexuality
+          : data.sexuality
+            ? "LGBTQ+"
+            : "";
+
+      const religionBranch = (RELIGION_RELIGIOUS_OPTIONS as readonly string[]).includes(data.religion)
+        ? "Religious"
+        : (RELIGION_NOT_RELIGIOUS_OPTIONS as readonly string[]).includes(data.religion)
+          ? "Not religious"
+          : data.religion === "Prefer not to say"
+            ? "Prefer not to say"
+            : "";
+
       return (
         <StepShell
           step={10}
@@ -410,17 +429,82 @@ export default function JoinPage() {
         >
           <p className="text-ink-dim mb-2 text-sm">Sexuality</p>
           <SingleChoiceList
-            options={SEXUALITY_OPTIONS}
-            selected={data.sexuality}
-            onSelect={(v) => update("sexuality", v)}
+            options={SEXUALITY_TOP_OPTIONS}
+            selected={sexualityBranch}
+            onSelect={(v) => {
+              if (v === "LGBTQ+") {
+                update(
+                  "sexuality",
+                  (SEXUALITY_LGBTQ_OPTIONS as readonly string[]).includes(data.sexuality)
+                    ? data.sexuality
+                    : SEXUALITY_LGBTQ_OPTIONS[0],
+                );
+              } else {
+                update("sexuality", v);
+              }
+            }}
           />
+          {sexualityBranch === "LGBTQ+" && (
+            <div className="mt-3">
+              <SingleWheelPicker
+                items={[...SEXUALITY_LGBTQ_OPTIONS]}
+                selectedIndex={SEXUALITY_LGBTQ_OPTIONS.indexOf(
+                  data.sexuality as (typeof SEXUALITY_LGBTQ_OPTIONS)[number],
+                )}
+                onChange={(i) => update("sexuality", SEXUALITY_LGBTQ_OPTIONS[i])}
+                ariaLabel="Sexuality"
+              />
+            </div>
+          )}
 
           <p className="text-ink-dim mt-6 mb-2 text-sm">Religion</p>
           <SingleChoiceList
-            options={RELIGION_OPTIONS}
-            selected={data.religion}
-            onSelect={(v) => update("religion", v)}
+            options={RELIGION_TOP_OPTIONS}
+            selected={religionBranch}
+            onSelect={(v) => {
+              if (v === "Religious") {
+                update(
+                  "religion",
+                  (RELIGION_RELIGIOUS_OPTIONS as readonly string[]).includes(data.religion)
+                    ? data.religion
+                    : RELIGION_RELIGIOUS_OPTIONS[0],
+                );
+              } else if (v === "Not religious") {
+                update(
+                  "religion",
+                  (RELIGION_NOT_RELIGIOUS_OPTIONS as readonly string[]).includes(data.religion)
+                    ? data.religion
+                    : RELIGION_NOT_RELIGIOUS_OPTIONS[0],
+                );
+              } else {
+                update("religion", v);
+              }
+            }}
           />
+          {religionBranch === "Religious" && (
+            <div className="mt-3">
+              <SingleWheelPicker
+                items={[...RELIGION_RELIGIOUS_OPTIONS]}
+                selectedIndex={RELIGION_RELIGIOUS_OPTIONS.indexOf(
+                  data.religion as (typeof RELIGION_RELIGIOUS_OPTIONS)[number],
+                )}
+                onChange={(i) => update("religion", RELIGION_RELIGIOUS_OPTIONS[i])}
+                ariaLabel="Religion"
+              />
+            </div>
+          )}
+          {religionBranch === "Not religious" && (
+            <div className="mt-3">
+              <SingleWheelPicker
+                items={[...RELIGION_NOT_RELIGIOUS_OPTIONS]}
+                selectedIndex={RELIGION_NOT_RELIGIOUS_OPTIONS.indexOf(
+                  data.religion as (typeof RELIGION_NOT_RELIGIOUS_OPTIONS)[number],
+                )}
+                onChange={(i) => update("religion", RELIGION_NOT_RELIGIOUS_OPTIONS[i])}
+                ariaLabel="Religion"
+              />
+            </div>
+          )}
 
           <p className="text-ink-dim mt-6 mb-2 text-sm">Relationship status</p>
           <SingleChoiceList
@@ -430,6 +514,7 @@ export default function JoinPage() {
           />
         </StepShell>
       );
+    }
 
     case 10:
       return (

@@ -1,5 +1,10 @@
-export const SEXUALITY_OPTIONS = [
-  "Straight",
+// Sexuality is asked as a two-step pick: a top-level choice, then — only if
+// "LGBTQ+" is chosen — a wheel of the specific options below. The stored
+// value is always one of SEXUALITY_TOP_OPTIONS' first/last entry, or one of
+// SEXUALITY_LGBTQ_OPTIONS; never the literal string "LGBTQ+".
+export const SEXUALITY_TOP_OPTIONS = ["Straight", "LGBTQ+", "Prefer not to say"] as const;
+
+export const SEXUALITY_LGBTQ_OPTIONS = [
   "Gay",
   "Lesbian",
   "Bisexual",
@@ -7,19 +12,25 @@ export const SEXUALITY_OPTIONS = [
   "Asexual",
   "Questioning",
   "Something else",
-  "Prefer not to say",
 ] as const;
 
-export const RELIGION_OPTIONS = [
+// Same two-step pattern as sexuality, but with two possible wheels depending
+// on the top-level branch.
+export const RELIGION_TOP_OPTIONS = ["Religious", "Not religious", "Prefer not to say"] as const;
+
+export const RELIGION_RELIGIOUS_OPTIONS = [
   "Christian",
   "Muslim",
   "Jewish",
   "Hindu",
   "Buddhist",
-  "Spiritual (not religious)",
-  "Atheist / agnostic",
   "Something else",
-  "Prefer not to say",
+] as const;
+
+export const RELIGION_NOT_RELIGIOUS_OPTIONS = [
+  "Atheist / agnostic",
+  "Spiritual (not religious)",
+  "Something else",
 ] as const;
 
 export const RELATIONSHIP_STATUS_OPTIONS = [
