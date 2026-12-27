@@ -196,7 +196,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
     setActionMessage(
       result.booking?.status === "waitlisted"
         ? "You're on the waitlist — we'll email you if a spot opens up."
-        : "You're in! Find your QR code under My Tickets.",
+        : "You're in! Find your QR code under Tickets.",
     );
   }
 
@@ -313,7 +313,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                 {existingBooking.status === "waitlisted"
                   ? `You're #${existingBooking.waitlistPosition} on the waitlist`
                   : existingBooking.status === "waitlist_offered"
-                    ? "A spot opened up — check My Tickets to confirm"
+                    ? "A spot opened up — check Tickets to confirm"
                     : "You're booked in"}
               </p>
               <button

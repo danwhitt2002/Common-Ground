@@ -85,7 +85,7 @@ export default function TicketsPage() {
   if (!user) {
     return (
       <div className="px-6 pt-2 pb-12">
-        <h1 className="font-display text-4xl">My Tickets</h1>
+        <h1 className="font-display text-4xl">Tickets</h1>
         <p className="text-ink-dim mt-4 text-base leading-relaxed">Sign up to see your bookings here.</p>
         <Link href="/join" className="bg-accent text-bg mt-6 block rounded-full py-3 text-center font-semibold">
           Join Common Ground
@@ -96,7 +96,7 @@ export default function TicketsPage() {
 
   return (
     <div className="px-6 pt-2 pb-12">
-      <h1 className="font-display text-4xl">My Tickets</h1>
+      <h1 className="font-display text-4xl">Tickets</h1>
 
       {rows.length === 0 && (
         <p className="text-ink-dim mt-4 text-base leading-relaxed">
