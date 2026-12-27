@@ -27,7 +27,6 @@ const TABS = [
     mask: "/nav-labels/membership.png",
     ratio: 512 / 102,
   },
-  { href: "/profile", label: "Profile", icon: "👤", mask: "/nav-labels/profile.png", ratio: 293 / 116 },
 ] as const;
 
 const LABEL_HEIGHT = 15;
