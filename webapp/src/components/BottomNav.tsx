@@ -20,7 +20,7 @@ function ProfileIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.8"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
