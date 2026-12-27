@@ -25,7 +25,7 @@ function ProfileIcon() {
       strokeLinejoin="round"
     >
       <circle cx="12" cy="7.75" r="3.65" />
-      <path d="M4.5 19.75c0-3.9 3.35-6.35 7.5-6.35s7.5 2.45 7.5 6.35" />
+      <path d="M4.5 19.75 C4.5 7 19.5 7 19.5 19.75" />
     </svg>
   );
 }
