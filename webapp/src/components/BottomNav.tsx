@@ -4,11 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", label: "Events", icon: "📅" },
-  { href: "/tickets", label: "Tickets", icon: "🎟️" },
-  { href: "/membership", label: "Membership", icon: "💙" },
-  { href: "/profile", label: "Profile", icon: "👤" },
+  { href: "/", label: "Events", icon: "📅", mask: "/nav-labels/events.png", ratio: 310 / 81 },
+  { href: "/tickets", label: "Tickets", icon: "🎟️", mask: "/nav-labels/tickets.png", ratio: 339 / 88 },
+  {
+    href: "/membership",
+    label: "Membership",
+    icon: "💙",
+    mask: "/nav-labels/membership.png",
+    ratio: 512 / 102,
+  },
+  { href: "/profile", label: "Profile", icon: "👤", mask: "/nav-labels/profile.png", ratio: 293 / 116 },
 ] as const;
+
+const LABEL_HEIGHT = 15;
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -24,7 +32,7 @@ export default function BottomNav() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`font-handwritten flex flex-1 flex-col items-center gap-0.5 py-2.5 text-sm transition-colors ${
+            className={`flex flex-1 flex-col items-center gap-1 py-2.5 transition-colors ${
               isActive ? "text-accent" : "text-ink-dim"
             }`}
             aria-current={isActive ? "page" : undefined}
@@ -32,7 +40,23 @@ export default function BottomNav() {
             <span className="text-lg leading-none" aria-hidden="true">
               {tab.icon}
             </span>
-            {tab.label}
+            <span
+              role="img"
+              aria-label={tab.label}
+              className="bg-current"
+              style={{
+                width: LABEL_HEIGHT * tab.ratio,
+                height: LABEL_HEIGHT,
+                maskImage: `url(${tab.mask})`,
+                WebkitMaskImage: `url(${tab.mask})`,
+                maskSize: "contain",
+                WebkitMaskSize: "contain",
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                maskPosition: "center",
+                WebkitMaskPosition: "center",
+              }}
+            />
           </Link>
         );
       })}
