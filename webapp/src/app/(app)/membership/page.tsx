@@ -20,13 +20,7 @@ import {
   type MembershipTierSettings,
   type Membership,
 } from "@/lib/membership-data";
-
-const BENEFITS = [
-  "Free or member-price entry to every ticketed event",
-  "48-hour early access before public booking opens",
-  "A digital member card with partner discounts",
-  "Priority seating at Common Table dinners",
-];
+import { useLanguage } from "@/lib/i18n";
 
 // Placeholder — no real partners confirmed yet. This is only here so the
 // section's layout can be previewed; replace with real partners (or remove
@@ -38,6 +32,13 @@ const EXAMPLE_PARTNERS = [
 ];
 
 export default function MembershipPage() {
+  const { t, tOption } = useLanguage();
+  const BENEFITS = [
+    t("membership.benefit1"),
+    t("membership.benefit2"),
+    t("membership.benefit3"),
+    t("membership.benefit4"),
+  ];
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined);
   const [membership, setMembership] = useState<Membership | null>(null);
   const [settings, setSettings] = useState<MembershipTierSettings | null>(null);
@@ -97,10 +98,10 @@ export default function MembershipPage() {
   if (!user) {
     return (
       <div className="px-6 pt-2 pb-12">
-        <h1 className="font-display text-4xl">Membership</h1>
-        <p className="text-ink-dim mt-4 text-base leading-relaxed">Sign up to see membership options here.</p>
+        <h1 className="font-display text-4xl">{t("membership.title")}</h1>
+        <p className="text-ink-dim mt-4 text-base leading-relaxed">{t("membership.signUpPrompt")}</p>
         <Link href="/join" className="bg-accent text-bg mt-6 block rounded-full py-3 text-center font-semibold">
-          Join Common Ground
+          {t("common.joinCommonGround")}
         </Link>
       </div>
     );
@@ -109,9 +110,9 @@ export default function MembershipPage() {
   if (membership?.status === "pending") {
     return (
       <div className="px-6 pt-2 pb-12">
-        <h1 className="font-display text-4xl">Membership</h1>
+        <h1 className="font-display text-4xl">{t("membership.title")}</h1>
         <CheckoutScreen
-          title={TIER_LABELS[membership.tier]}
+          title={tOption(TIER_LABELS[membership.tier])}
           amountCents={membership.priceCents}
           onConfirmPaid={handleConfirmPaid}
           onCancel={async () => {
@@ -128,27 +129,27 @@ export default function MembershipPage() {
     const isLifetime = membership.tier === "founding_lifetime";
     return (
       <div className="px-6 pt-2 pb-12">
-        <h1 className="font-display text-4xl">Membership</h1>
+        <h1 className="font-display text-4xl">{t("membership.title")}</h1>
 
         <div className="bg-bg-alt text-ink mt-5 rounded-2xl p-6">
           <p className="text-accent text-xs font-semibold tracking-wide uppercase">
-            {isLifetime ? "Founding Member" : "Grounds Pass"}
+            {isLifetime ? t("membership.badgeFoundingMember") : t("membership.badgeGroundsPass")}
           </p>
-          <p className="font-display mt-1 text-2xl">{isLifetime ? "Lifetime member 💙" : "Member 💙"}</p>
+          <p className="font-display mt-1 text-2xl">
+            {isLifetime ? t("membership.lifetimeMemberBadge") : t("common.memberBadge")}
+          </p>
           <p className="text-ink-dim mt-3 text-sm">
-            {isLifetime ? (
-              `Paid once (${formatCents(membership.priceCents)}) — thanks for being one of our first members.`
-            ) : (
-              <>
-                {formatCents(membership.priceCents)}/month · next payment due{" "}
-                {membership.currentPeriodEnd
-                  ? new Date(membership.currentPeriodEnd + "T00:00:00").toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                    })
-                  : "—"}
-              </>
-            )}
+            {isLifetime
+              ? t("membership.paidOnce", { amount: formatCents(membership.priceCents) })
+              : t("membership.perMonthNextPayment", {
+                  amount: formatCents(membership.priceCents),
+                  date: membership.currentPeriodEnd
+                    ? new Date(membership.currentPeriodEnd + "T00:00:00").toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                      })
+                    : "—",
+                })}
           </p>
         </div>
 
@@ -162,10 +163,8 @@ export default function MembershipPage() {
         </ul>
 
         <div className="mt-8">
-          <h2 className="font-display text-xl">Partner perks</h2>
-          <p className="text-ink-dim mt-1 text-xs">
-            Show your digital member card at checkout to redeem. (Example list — no partners confirmed yet.)
-          </p>
+          <h2 className="font-display text-xl">{t("membership.partnerPerks")}</h2>
+          <p className="text-ink-dim mt-1 text-xs">{t("membership.partnerPerksActiveHint")}</p>
           <div className="mt-3 flex flex-col gap-2">
             {EXAMPLE_PARTNERS.map((p) => (
               <div
@@ -184,25 +183,24 @@ export default function MembershipPage() {
             onClick={() => setCancelOpen(true)}
             className="text-ink-dim mt-10 w-full py-2 text-center text-sm font-semibold"
           >
-            Cancel membership
+            {t("membership.cancelMembership")}
           </button>
         )}
 
         <BottomSheet open={cancelOpen} onClose={() => setCancelOpen(false)}>
-          <h2 className="font-display text-xl">Cancel your Grounds Pass?</h2>
+          <h2 className="font-display text-xl">{t("membership.cancelSheetTitle")}</h2>
           <p className="text-ink-dim mt-2 text-sm leading-relaxed">
-            You’ll keep member pricing until {membership.currentPeriodEnd ?? "the end of this period"}, then lose
-            member access. This can’t be undone from here — you’d need to sign up again.
+            {t("membership.cancelSheetBody", { date: membership.currentPeriodEnd ?? "—" })}
           </p>
           <button
             onClick={handleCancel}
             disabled={busy}
             className="mt-5 w-full rounded-full bg-red-500/90 py-3 font-semibold text-white disabled:opacity-60"
           >
-            {busy ? "Cancelling…" : "Yes, cancel"}
+            {busy ? t("membership.cancelling") : t("membership.yesCancel")}
           </button>
           <button onClick={() => setCancelOpen(false)} className="text-ink-dim mt-3 w-full py-1 text-center text-sm">
-            Never mind
+            {t("membership.neverMind")}
           </button>
         </BottomSheet>
       </div>
@@ -218,26 +216,25 @@ export default function MembershipPage() {
 
   return (
     <div className="px-6 pt-2 pb-12">
-      <h1 className="font-display text-4xl">Membership</h1>
-      <p className="text-ink-dim mt-3 text-base leading-relaxed">
-        Free or discounted entry to events, early access, and a digital member card.
-      </p>
+      <h1 className="font-display text-4xl">{t("membership.title")}</h1>
+      <p className="text-ink-dim mt-3 text-base leading-relaxed">{t("membership.groundsPassTagline")}</p>
 
       <div className="bg-card border-line mt-6 rounded-2xl border p-6">
-        <p className="text-ink-dim text-xs font-semibold tracking-wide uppercase">Grounds Pass</p>
+        <p className="text-ink-dim text-xs font-semibold tracking-wide uppercase">{t("membership.badgeGroundsPass")}</p>
         {earlyOpen && (
           <p className="text-accent mt-1 text-xs font-semibold tracking-wide uppercase">
-            Early rate · {spotsLeft} spot{spotsLeft === 1 ? "" : "s"} left
+            {spotsLeft === 1
+              ? t("membership.earlyRateSpotsLeftOne")
+              : t("membership.earlyRateSpotsLeftMany", { n: spotsLeft })}
           </p>
         )}
         <p className="font-display mt-1 text-3xl">
           {formatCents(monthlyPriceCents)}
-          <span className="text-ink-dim text-base font-normal">/month</span>
+          <span className="text-ink-dim text-base font-normal">{t("membership.perMonthSuffix")}</span>
         </p>
         {earlyOpen && settings && (
           <p className="text-ink-dim mt-1 text-sm">
-            Locked in for as long as you stay a member — {formatCents(settings.standardPriceCents)}/month once early
-            spots fill.
+            {t("membership.lockedInRate", { price: formatCents(settings.standardPriceCents) })}
           </p>
         )}
         <button
@@ -245,21 +242,21 @@ export default function MembershipPage() {
           disabled={busyProduct !== null}
           className="bg-accent text-bg mt-5 w-full rounded-full py-3 font-semibold disabled:opacity-60"
         >
-          {busyProduct === "grounds_pass" ? "One moment…" : "Become a member"}
+          {busyProduct === "grounds_pass" ? t("common.oneMoment") : t("common.becomeMember")}
         </button>
       </div>
 
       {settings && (
         <div className="bg-card border-line mt-4 rounded-2xl border p-6">
-          <p className="text-ink-dim text-xs font-semibold tracking-wide uppercase">Founding Member</p>
+          <p className="text-ink-dim text-xs font-semibold tracking-wide uppercase">{t("membership.badgeFoundingMember")}</p>
           <p className="font-display mt-1 text-3xl">{formatCents(settings.foundingLifetimePriceCents)}</p>
-          <p className="text-ink-dim mt-1 text-sm">One-time payment — lifetime access, never renews.</p>
+          <p className="text-ink-dim mt-1 text-sm">{t("membership.oneTimePayment")}</p>
           <button
             onClick={() => handleBecomeMember("founding_lifetime")}
             disabled={busyProduct !== null}
             className="border-accent text-accent mt-5 w-full rounded-full border py-3 font-semibold disabled:opacity-60"
           >
-            {busyProduct === "founding_lifetime" ? "One moment…" : "Buy the Founding Member pass"}
+            {busyProduct === "founding_lifetime" ? t("common.oneMoment") : t("membership.buyFoundingPass")}
           </button>
         </div>
       )}
@@ -274,10 +271,8 @@ export default function MembershipPage() {
       </ul>
 
       <div className="mt-8">
-        <h2 className="font-display text-xl">Partner perks</h2>
-        <p className="text-ink-dim mt-1 text-xs">
-          (Example list — no partners confirmed yet.)
-        </p>
+        <h2 className="font-display text-xl">{t("membership.partnerPerks")}</h2>
+        <p className="text-ink-dim mt-1 text-xs">{t("membership.partnerPerksInactiveHint")}</p>
         <div className="mt-3 flex flex-col gap-2">
           {EXAMPLE_PARTNERS.map((p) => (
             <div
@@ -291,7 +286,7 @@ export default function MembershipPage() {
             </div>
           ))}
         </div>
-        <p className="text-ink-dim mt-2 text-xs">Become a member to see your discount.</p>
+        <p className="text-ink-dim mt-2 text-xs">{t("membership.becomeMemberToSeeDiscount")}</p>
       </div>
     </div>
   );

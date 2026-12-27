@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { subscribeMarketingLead } from "@/lib/marketing-leads";
+import { useLanguage } from "@/lib/i18n";
 
 const SEEN_KEY = "cg_email_popup_seen";
 
 export default function EmailSignupPopup() {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [optIn, setOptIn] = useState(false);
@@ -36,13 +38,13 @@ export default function EmailSignupPopup() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!optIn) {
-      setError("Tick the box so we know it's okay to email you.");
+      setError(t("emailPopup.needOptIn"));
       return;
     }
     setError(null);
     const result = await subscribeMarketingLead(email);
     if (!result.ok) {
-      setError("Something went wrong — try again?");
+      setError(t("emailPopup.genericError"));
       return;
     }
     setSubmitted(true);
@@ -62,18 +64,15 @@ export default function EmailSignupPopup() {
         </button>
 
         {submitted ? (
-          <p className="font-display py-6 text-center text-2xl">You&rsquo;re in 💙</p>
+          <p className="font-display py-6 text-center text-2xl">{t("emailPopup.submitted")}</p>
         ) : (
           <form onSubmit={handleSubmit}>
-            <h2 className="font-script text-accent text-3xl">Find your Common Ground!</h2>
-            <p className="text-ink-dim mt-2 text-sm leading-relaxed">
-              Get the first word on new events, parties, and Common Table dates — straight to your
-              inbox.
-            </p>
+            <h2 className="font-script text-accent text-3xl">{t("emailPopup.headline")}</h2>
+            <p className="text-ink-dim mt-2 text-sm leading-relaxed">{t("emailPopup.body")}</p>
             <input
               type="email"
               required
-              placeholder="Your email"
+              placeholder={t("emailPopup.emailPlaceholder")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="border-line bg-bg mt-4 w-full rounded-xl border px-4 py-3 text-base"
@@ -85,16 +84,14 @@ export default function EmailSignupPopup() {
                 onChange={(e) => setOptIn(e.target.checked)}
                 className="mt-0.5"
               />
-              <span className="text-ink-dim">
-                Yes, email me about new events and what&rsquo;s happening at Common Ground.
-              </span>
+              <span className="text-ink-dim">{t("emailPopup.optInLabel")}</span>
             </label>
             {error && <p className="text-error mt-2 text-sm">{error}</p>}
             <button
               type="submit"
               className="bg-accent text-bg mt-4 w-full rounded-full py-3 text-base font-semibold"
             >
-              Sign up
+              {t("emailPopup.signUp")}
             </button>
           </form>
         )}

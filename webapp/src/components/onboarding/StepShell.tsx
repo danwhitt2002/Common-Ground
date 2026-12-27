@@ -1,6 +1,7 @@
 "use client";
 
 import PageHeader from "@/components/PageHeader";
+import { useLanguage } from "@/lib/i18n";
 
 export default function StepShell({
   step,
@@ -10,7 +11,7 @@ export default function StepShell({
   children,
   onBack,
   onNext,
-  nextLabel = "Continue",
+  nextLabel,
   nextDisabled = false,
   nextLoading = false,
 }: {
@@ -25,6 +26,7 @@ export default function StepShell({
   nextDisabled?: boolean;
   nextLoading?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="flex min-h-dvh flex-col px-6 pt-4 pb-8">
       <PageHeader />
@@ -33,7 +35,7 @@ export default function StepShell({
           <button
             type="button"
             onClick={onBack}
-            aria-label="Back"
+            aria-label={t("stepShell.back")}
             className="text-ink-dim -ml-2 flex h-9 w-9 items-center justify-center text-xl"
           >
             ←
@@ -62,7 +64,7 @@ export default function StepShell({
         disabled={nextDisabled || nextLoading}
         className="bg-accent text-bg mt-8 w-full rounded-full py-3.5 text-base font-semibold disabled:opacity-40"
       >
-        {nextLoading ? "Please wait…" : nextLabel}
+        {nextLoading ? t("common.pleaseWait") : (nextLabel ?? t("stepShell.continue"))}
       </button>
     </div>
   );

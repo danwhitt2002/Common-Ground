@@ -12,8 +12,10 @@ import { getCurrentUser, getMyProfile, signOut, type MyProfile } from "@/lib/onb
 import { getBookingsForUser } from "@/lib/events-client";
 import { getCurrentMembership } from "@/lib/membership-client";
 import { isMembershipCurrentlyActive, TIER_LABELS, type Membership } from "@/lib/membership-data";
+import { useLanguage } from "@/lib/i18n";
 
 export default function ProfilePage() {
+  const { t, tOption } = useLanguage();
   const router = useRouter();
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,12 +55,10 @@ export default function ProfilePage() {
   if (!profile) {
     return (
       <div className="px-6 pt-2 pb-12">
-        <h1 className="font-display text-4xl">Profile</h1>
-        <p className="text-ink-dim mt-4 text-base leading-relaxed">
-          Sign up to create your profile — photo, bio, interests, and who you&rsquo;re hoping to meet.
-        </p>
+        <h1 className="font-display text-4xl">{t("profile.title")}</h1>
+        <p className="text-ink-dim mt-4 text-base leading-relaxed">{t("profile.signUpPrompt")}</p>
         <Link href="/join" className="bg-accent text-bg mt-6 block rounded-full py-3 text-center font-semibold">
-          Join Common Ground
+          {t("common.joinCommonGround")}
         </Link>
       </div>
     );
@@ -84,17 +84,17 @@ export default function ProfilePage() {
           <div className="border-line bg-card flex flex-col items-center justify-center rounded-2xl border px-4 py-2.5">
             <span className="text-lg font-bold">{daysAgo}</span>
             <span className="text-ink-dim text-center text-[10px] leading-tight">
-              joined
+              {t("profile.joinedDaysAgo")}
               <br />
-              days ago
+              {t("profile.daysAgo")}
             </span>
           </div>
           <div className="border-line bg-card flex flex-col items-center justify-center rounded-2xl border px-4 py-2.5">
             <span className="text-lg font-bold">{eventsBeenTo}</span>
             <span className="text-ink-dim text-center text-[10px] leading-tight">
-              been to
+              {t("profile.beenTo")}
               <br />
-              events
+              {t("profile.events")}
             </span>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function ProfilePage() {
           </h1>
           {member && (
             <span className="bg-accent/20 text-accent rounded-full px-2.5 py-1 text-xs font-semibold">
-              Member 💙
+              {t("common.memberBadge")}
             </span>
           )}
         </div>
@@ -122,7 +122,7 @@ export default function ProfilePage() {
           <div className="mt-4 flex flex-wrap gap-2">
             {profile.interests.map((i) => (
               <span key={i} className="border-line rounded-full border px-3 py-1 text-xs">
-                {i}
+                {tOption(i)}
               </span>
             ))}
           </div>
@@ -132,12 +132,18 @@ export default function ProfilePage() {
           <div className="mt-4 flex gap-4 text-sm">
             {profile.languageEn && (
               <p className="text-ink-dim">
-                English: <span className="text-ink font-semibold">{LANGUAGE_LEVEL_LABELS[profile.languageEn as LanguageLevel]}</span>
+                {t("common.languageEnglish")}:{" "}
+                <span className="text-ink font-semibold">
+                  {tOption(LANGUAGE_LEVEL_LABELS[profile.languageEn as LanguageLevel])}
+                </span>
               </p>
             )}
             {profile.languagePt && (
               <p className="text-ink-dim">
-                Portuguese: <span className="text-ink font-semibold">{LANGUAGE_LEVEL_LABELS[profile.languagePt as LanguageLevel]}</span>
+                {t("common.languagePortuguese")}:{" "}
+                <span className="text-ink font-semibold">
+                  {tOption(LANGUAGE_LEVEL_LABELS[profile.languagePt as LanguageLevel])}
+                </span>
               </p>
             )}
           </div>
@@ -150,10 +156,10 @@ export default function ProfilePage() {
           >
             <span>
               <span className="block text-sm font-semibold">
-                {member && membership ? TIER_LABELS[membership.tier] : "Become a member"}
+                {member && membership ? tOption(TIER_LABELS[membership.tier]) : t("common.becomeMember")}
               </span>
               <span className="text-ink-dim text-xs">
-                {member ? "Manage your membership" : "Free or member-price entry, early access, and more"}
+                {member ? t("profile.manageMembership") : t("profile.membershipTeaser")}
               </span>
             </span>
             <span className="text-accent text-lg" aria-hidden="true">
@@ -169,7 +175,7 @@ export default function ProfilePage() {
             }}
             className="text-ink-dim py-2 text-center text-sm"
           >
-            Log out
+            {t("profile.logOut")}
           </button>
         </div>
       </div>

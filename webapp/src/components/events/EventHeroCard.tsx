@@ -7,6 +7,7 @@ import { CATEGORY_BADGE_CLASSES, CATEGORY_ICONS, priceBadge } from "@/lib/events
 import { formatEventDateTime } from "@/lib/format-date";
 import type { Availability } from "@/lib/events-client";
 import AttendeePhotoStack from "@/components/events/AttendeePhotoStack";
+import { useLanguage } from "@/lib/i18n";
 
 export default function EventHeroCard({
   event,
@@ -20,6 +21,7 @@ export default function EventHeroCard({
   attendeePhotos: (string | null)[];
 }) {
   const router = useRouter();
+  const { t, tOption } = useLanguage();
   return (
     <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
       <div
@@ -38,11 +40,11 @@ export default function EventHeroCard({
           availability.label === "Sold out" ? "bg-error/90 text-bg" : "bg-ink/90 text-bg"
         }`}
       >
-        {availability.label}
+        {tOption(availability.label)}
       </span>
 
       <div className="absolute inset-x-0 bottom-0 p-4">
-        <p className="text-accent text-xs font-semibold tracking-wide uppercase">Next up</p>
+        <p className="text-accent text-xs font-semibold tracking-wide uppercase">{t("eventDetail.nextUp")}</p>
         <h2 className="font-display mt-1 text-3xl text-white">{event.title}</h2>
         <p className="mt-1 text-sm text-white/80">{formatEventDateTime(occurrence.startsAt)}</p>
         {event.locationName && <p className="text-sm text-white/80">{event.locationName}</p>}
@@ -63,7 +65,7 @@ export default function EventHeroCard({
             href={`/events/${event.slug}`}
             className="bg-accent text-bg rounded-full px-5 py-2.5 text-sm font-semibold"
           >
-            View event
+            {t("eventDetail.viewEvent")}
           </Link>
         </div>
       </div>

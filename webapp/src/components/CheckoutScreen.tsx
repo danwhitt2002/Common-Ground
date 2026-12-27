@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatCents } from "@/lib/events-data";
 import { PAYMENT_INSTRUCTIONS } from "@/lib/membership-data";
+import { useLanguage } from "@/lib/i18n";
 
 export default function CheckoutScreen({
   title,
@@ -19,6 +20,7 @@ export default function CheckoutScreen({
   /** Shown as "Done" after payment is marked done — just dismisses the screen. */
   onDone?: () => void;
 }) {
+  const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -33,13 +35,11 @@ export default function CheckoutScreen({
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <span className="text-4xl">✅</span>
-        <h2 className="font-display text-2xl">Thanks — payment noted</h2>
-        <p className="text-ink-dim text-base leading-relaxed">
-          We’ll confirm it by hand and activate this within a day. No need to do anything else.
-        </p>
+        <h2 className="font-display text-2xl">{t("checkout.thanksTitle")}</h2>
+        <p className="text-ink-dim text-base leading-relaxed">{t("checkout.thanksBody")}</p>
         {onDone && (
           <button onClick={onDone} className="bg-accent text-bg mt-4 w-full rounded-full py-3 font-semibold">
-            Done
+            {t("checkout.done")}
           </button>
         )}
       </div>
@@ -51,7 +51,7 @@ export default function CheckoutScreen({
       <div>
         <h2 className="font-display text-2xl">{title}</h2>
         <p className="text-ink-dim mt-1 text-base">
-          Amount due: <span className="text-ink font-semibold">{formatCents(amountCents)}</span>
+          {t("checkout.amountDue")} <span className="text-ink font-semibold">{formatCents(amountCents)}</span>
         </p>
       </div>
 
@@ -74,12 +74,12 @@ export default function CheckoutScreen({
         disabled={busy}
         className="bg-accent text-bg rounded-full py-3 font-semibold disabled:opacity-60"
       >
-        {busy ? "Saving…" : "I've paid"}
+        {busy ? t("checkout.saving") : t("checkout.ivePaid")}
       </button>
 
       {onCancel && (
         <button onClick={onCancel} className="text-ink-dim py-1 text-center text-sm font-semibold">
-          Cancel
+          {t("common.cancel")}
         </button>
       )}
     </div>

@@ -34,10 +34,12 @@ import {
   submitProfile,
   type CurrentUser,
 } from "@/lib/onboarding-client";
+import { useLanguage } from "@/lib/i18n";
 
 const TOTAL_STEPS = 13;
 
 export default function JoinPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [data, setData] = useState(emptyOnboardingData());
@@ -97,7 +99,7 @@ export default function JoinPage() {
   async function handleCreateAccount() {
     setAuthError(null);
     if (!data.email || password.length < 6) {
-      setAuthError("Enter your email and a password with at least 6 characters.");
+      setAuthError(t("join.authErrorShort"));
       return;
     }
     setSubmitting(true);
@@ -123,7 +125,7 @@ export default function JoinPage() {
     const result = await submitProfile(user.id, data, photoUrl);
     setSubmitting(false);
     if (!result.ok) {
-      setSubmitError(result.message ?? "Something went wrong — please try again.");
+      setSubmitError(result.message ?? t("join.submitError"));
       return;
     }
     router.replace("/");
@@ -142,10 +144,10 @@ export default function JoinPage() {
       <div className="flex min-h-dvh flex-col px-6">
         <PageHeader />
         <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <h1 className="font-display text-3xl">Check your email</h1>
+          <h1 className="font-display text-3xl">{t("join.checkYourEmail")}</h1>
           <p className="text-ink-dim mt-3 max-w-xs text-base leading-relaxed">
-            We sent a confirmation link to <span className="text-ink">{data.email}</span>. Open it,
-            then come back here to finish setting up your profile.
+            {t("join.confirmationSentPrefix")} <span className="text-ink">{data.email}</span>.{" "}
+            {t("join.confirmationSentSuffix")}
           </p>
         </div>
       </div>
@@ -160,24 +162,24 @@ export default function JoinPage() {
         <StepShell
           step={1}
           totalSteps={TOTAL_STEPS}
-          title="Join Common Ground"
-          subtitle="Free to join — see every event, RSVP, and build your profile."
+          title={t("join.stepTitle0")}
+          subtitle={t("join.stepSubtitle0")}
           onNext={handleCreateAccount}
-          nextLabel="Create account"
+          nextLabel={t("join.createAccount")}
           nextLoading={submitting}
         >
           <div className="flex flex-col gap-3">
             <input
               type="email"
               inputMode="email"
-              placeholder="Email"
+              placeholder={t("join.emailPlaceholder")}
               value={data.email}
               onChange={(e) => update("email", e.target.value)}
               className="border-line bg-card rounded-xl border px-4 py-3 text-base"
             />
             <input
               type="password"
-              placeholder="Password"
+              placeholder={t("join.passwordPlaceholder")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="border-line bg-card rounded-xl border px-4 py-3 text-base"
@@ -188,7 +190,7 @@ export default function JoinPage() {
               onClick={() => signInWithGoogle()}
               className="border-line rounded-xl border px-4 py-3 text-base font-medium"
             >
-              Continue with Google
+              {t("join.continueWithGoogle")}
             </button>
             <label className="mt-2 flex items-start gap-2.5 text-sm">
               <input
@@ -197,10 +199,7 @@ export default function JoinPage() {
                 onChange={(e) => update("marketingOptIn", e.target.checked)}
                 className="mt-0.5"
               />
-              <span className="text-ink-dim">
-                Send me occasional emails about new events and what&rsquo;s happening at Common Ground.
-                (We&rsquo;ll always email you about bookings you make, either way.)
-              </span>
+              <span className="text-ink-dim">{t("join.marketingOptIn")}</span>
             </label>
           </div>
         </StepShell>
@@ -211,7 +210,7 @@ export default function JoinPage() {
         <StepShell
           step={2}
           totalSteps={TOTAL_STEPS}
-          title="What's your first name?"
+          title={t("join.stepTitle1")}
           onBack={() => setStep(0)}
           onNext={() => setStep(2)}
           nextDisabled={!data.firstName.trim()}
@@ -219,7 +218,7 @@ export default function JoinPage() {
           <input
             autoFocus
             type="text"
-            placeholder="First name"
+            placeholder={t("join.firstNamePlaceholder")}
             value={data.firstName}
             onChange={(e) => update("firstName", e.target.value)}
             className="border-line bg-card w-full rounded-xl border px-4 py-3 text-base"
@@ -232,7 +231,7 @@ export default function JoinPage() {
         <StepShell
           step={3}
           totalSteps={TOTAL_STEPS}
-          title="When's your birthday?"
+          title={t("join.stepTitle2")}
           onBack={() => setStep(1)}
           onNext={() => setStep(3)}
           nextDisabled={age < 18}
@@ -253,8 +252,8 @@ export default function JoinPage() {
         <StepShell
           step={4}
           totalSteps={TOTAL_STEPS}
-          title="Add a profile photo"
-          subtitle="Required — helps other members recognize you at events."
+          title={t("join.stepTitle3")}
+          subtitle={t("join.stepSubtitle3")}
           onBack={() => setStep(2)}
           onNext={() => setStep(4)}
           nextDisabled={!data.photoFile}
@@ -288,7 +287,7 @@ export default function JoinPage() {
         <StepShell
           step={5}
           totalSteps={TOTAL_STEPS}
-          title="Which country are you from?"
+          title={t("join.stepTitle4")}
           onBack={() => setStep(3)}
           onNext={() => setStep(5)}
           nextDisabled={!data.country.trim()}
@@ -296,7 +295,7 @@ export default function JoinPage() {
           <input
             autoFocus
             type="text"
-            placeholder="Country"
+            placeholder={t("join.countryPlaceholder")}
             value={data.country}
             onChange={(e) => update("country", e.target.value)}
             className="border-line bg-card w-full rounded-xl border px-4 py-3 text-base"
@@ -310,7 +309,7 @@ export default function JoinPage() {
         <StepShell
           step={6}
           totalSteps={TOTAL_STEPS}
-          title="What brings you to Rio?"
+          title={t("join.stepTitle5")}
           onBack={() => setStep(4)}
           onNext={() => setStep(6)}
           nextDisabled={!data.bringsToRio || (isOther && !data.bringsToRioOther.trim())}
@@ -324,7 +323,7 @@ export default function JoinPage() {
             <input
               autoFocus
               type="text"
-              placeholder="Tell us what brought you here"
+              placeholder={t("join.bringsToRioOtherPlaceholder")}
               value={data.bringsToRioOther}
               onChange={(e) => update("bringsToRioOther", e.target.value)}
               className="border-line bg-card mt-3 w-full rounded-xl border px-4 py-3 text-base"
@@ -339,7 +338,7 @@ export default function JoinPage() {
         <StepShell
           step={7}
           totalSteps={TOTAL_STEPS}
-          title="How long are you in Rio?"
+          title={t("join.stepTitle6")}
           onBack={() => setStep(5)}
           onNext={() => setStep(7)}
           nextDisabled={!data.howLongInRio}
@@ -357,8 +356,8 @@ export default function JoinPage() {
         <StepShell
           step={8}
           totalSteps={TOTAL_STEPS}
-          title="Who are you hoping to meet through Common Ground?"
-          subtitle="Private — only used to help us match you well, never shown on your profile."
+          title={t("join.stepTitle7")}
+          subtitle={t("join.privateMatchingSubtitle")}
           onBack={() => setStep(6)}
           onNext={() => setStep(8)}
           nextDisabled={data.hopingToMeet.length === 0}
@@ -377,8 +376,8 @@ export default function JoinPage() {
         <StepShell
           step={9}
           totalSteps={TOTAL_STEPS}
-          title="Why do you want to join Common Ground?"
-          subtitle="Private — only used to help us match you well, never shown on your profile."
+          title={t("join.stepTitle8")}
+          subtitle={t("join.privateMatchingSubtitle")}
           onBack={() => setStep(7)}
           onNext={() => setStep(9)}
           nextDisabled={data.whyJoined.length === 0 || (isOther && !data.whyJoinedOther.trim())}
@@ -392,7 +391,7 @@ export default function JoinPage() {
             <input
               autoFocus
               type="text"
-              placeholder="Tell us more"
+              placeholder={t("join.whyJoinedOtherPlaceholder")}
               value={data.whyJoinedOther}
               onChange={(e) => update("whyJoinedOther", e.target.value)}
               className="border-line bg-card mt-3 w-full rounded-xl border px-4 py-3 text-base"
@@ -422,12 +421,12 @@ export default function JoinPage() {
         <StepShell
           step={10}
           totalSteps={TOTAL_STEPS}
-          title="A couple more optional questions"
-          subtitle="Helps us curate some of our events. Optional, and never shown on your profile."
+          title={t("join.stepTitle9")}
+          subtitle={t("join.stepSubtitle9")}
           onBack={() => setStep(8)}
           onNext={() => setStep(10)}
         >
-          <p className="text-ink-dim mb-2 text-sm">Sexuality</p>
+          <p className="text-ink-dim mb-2 text-sm">{t("join.sexualityLabel")}</p>
           <SingleChoiceList
             options={SEXUALITY_TOP_OPTIONS}
             selected={sexualityBranch}
@@ -452,12 +451,12 @@ export default function JoinPage() {
                   data.sexuality as (typeof SEXUALITY_LGBTQ_OPTIONS)[number],
                 )}
                 onChange={(i) => update("sexuality", SEXUALITY_LGBTQ_OPTIONS[i])}
-                ariaLabel="Sexuality"
+                ariaLabel={t("join.sexualityLabel")}
               />
             </div>
           )}
 
-          <p className="text-ink-dim mt-6 mb-2 text-sm">Religion</p>
+          <p className="text-ink-dim mt-6 mb-2 text-sm">{t("join.religionLabel")}</p>
           <SingleChoiceList
             options={RELIGION_TOP_OPTIONS}
             selected={religionBranch}
@@ -489,7 +488,7 @@ export default function JoinPage() {
                   data.religion as (typeof RELIGION_RELIGIOUS_OPTIONS)[number],
                 )}
                 onChange={(i) => update("religion", RELIGION_RELIGIOUS_OPTIONS[i])}
-                ariaLabel="Religion"
+                ariaLabel={t("join.religionLabel")}
               />
             </div>
           )}
@@ -501,12 +500,12 @@ export default function JoinPage() {
                   data.religion as (typeof RELIGION_NOT_RELIGIOUS_OPTIONS)[number],
                 )}
                 onChange={(i) => update("religion", RELIGION_NOT_RELIGIOUS_OPTIONS[i])}
-                ariaLabel="Religion"
+                ariaLabel={t("join.religionLabel")}
               />
             </div>
           )}
 
-          <p className="text-ink-dim mt-6 mb-2 text-sm">Relationship status</p>
+          <p className="text-ink-dim mt-6 mb-2 text-sm">{t("join.relationshipStatusLabel")}</p>
           <SingleChoiceList
             options={RELATIONSHIP_STATUS_OPTIONS}
             selected={data.relationshipStatus}
@@ -521,22 +520,22 @@ export default function JoinPage() {
         <StepShell
           step={11}
           totalSteps={TOTAL_STEPS}
-          title="Interests & languages"
+          title={t("join.stepTitle10")}
           onBack={() => setStep(9)}
           onNext={() => setStep(11)}
           nextDisabled={!data.languageEn || !data.languagePt}
         >
-          <p className="text-ink-dim mb-2 text-sm">What are you into?</p>
+          <p className="text-ink-dim mb-2 text-sm">{t("join.whatAreYouInto")}</p>
           <TagToggleList
             options={INTEREST_OPTIONS}
             selected={data.interests}
             onToggle={(v) => toggleInArray("interests", v)}
           />
 
-          <p className="text-ink-dim mt-6 mb-2 text-sm">English level</p>
+          <p className="text-ink-dim mt-6 mb-2 text-sm">{t("join.englishLevel")}</p>
           <LanguageLevelRow value={data.languageEn} onChange={(v) => update("languageEn", v)} />
 
-          <p className="text-ink-dim mt-4 mb-2 text-sm">Portuguese level</p>
+          <p className="text-ink-dim mt-4 mb-2 text-sm">{t("join.portugueseLevel")}</p>
           <LanguageLevelRow value={data.languagePt} onChange={(v) => update("languagePt", v)} />
         </StepShell>
       );
@@ -546,15 +545,15 @@ export default function JoinPage() {
         <StepShell
           step={12}
           totalSteps={TOTAL_STEPS}
-          title="Tell us about yourself"
-          subtitle="Just a couple of sentences for your profile — what you do, and maybe a fun fact."
+          title={t("join.stepTitle11")}
+          subtitle={t("join.stepSubtitle11")}
           onBack={() => setStep(10)}
           onNext={() => setStep(12)}
           nextDisabled={data.bio.trim().length < 10}
         >
           <textarea
             autoFocus
-            placeholder={'e.g. "I\u2019m a graphic designer who moved here for the surf. Fun fact: I once got lost for 6 hours on a hike and still made it back before dark."'}
+            placeholder={t("join.bioPlaceholder")}
             value={data.bio}
             onChange={(e) => update("bio", e.target.value)}
             rows={5}
@@ -568,15 +567,15 @@ export default function JoinPage() {
         <StepShell
           step={13}
           totalSteps={TOTAL_STEPS}
-          title="Last thing"
-          subtitle="When you book an event, other members can see who's going — that's part of what makes it feel like a real community, not just an app."
+          title={t("join.stepTitle12")}
+          subtitle={t("join.stepSubtitle12")}
           onBack={() => setStep(11)}
           onNext={handleFinalSubmit}
-          nextLabel="Join Common Ground"
+          nextLabel={t("common.joinCommonGround")}
           nextLoading={submitting}
         >
           <div>
-            <label className="text-ink-dim mb-1.5 block text-sm">WhatsApp number (optional)</label>
+            <label className="text-ink-dim mb-1.5 block text-sm">{t("join.whatsappLabel")}</label>
             <input
               type="tel"
               placeholder="+55 ..."
@@ -587,7 +586,7 @@ export default function JoinPage() {
           </div>
 
           <div className="mt-4">
-            <label className="text-ink-dim mb-1.5 block text-sm">Instagram handle (optional)</label>
+            <label className="text-ink-dim mb-1.5 block text-sm">{t("join.instagramLabel")}</label>
             <input
               type="text"
               placeholder="@yourhandle"
@@ -601,7 +600,7 @@ export default function JoinPage() {
                 checked={data.instagramVisible}
                 onChange={(e) => update("instagramVisible", e.target.checked)}
               />
-              <span className="text-ink-dim">Show my Instagram on my profile</span>
+              <span className="text-ink-dim">{t("join.showInstagram")}</span>
             </label>
           </div>
 
@@ -621,6 +620,7 @@ function LanguageLevelRow({
   value: LanguageLevel | null;
   onChange: (v: LanguageLevel) => void;
 }) {
+  const { tOption } = useLanguage();
   return (
     <div className="grid grid-cols-2 gap-2">
       {LANGUAGE_LEVELS.map((level) => (
@@ -632,7 +632,7 @@ function LanguageLevelRow({
             value === level ? "border-accent bg-accent/10 text-ink" : "border-line text-ink-dim"
           }`}
         >
-          {LANGUAGE_LEVEL_LABELS[level]}
+          {tOption(LANGUAGE_LEVEL_LABELS[level])}
         </button>
       ))}
     </div>

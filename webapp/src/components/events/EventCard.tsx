@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import type { EventSeries } from "@/lib/events-data";
 import { CATEGORY_BADGE_CLASSES, CATEGORY_ICONS, priceBadgeShort } from "@/lib/events-data";
 import { formatEventDate } from "@/lib/format-date";
 import type { Availability } from "@/lib/events-client";
+import { useLanguage } from "@/lib/i18n";
 
 export default function EventCard({
   event,
@@ -13,6 +16,7 @@ export default function EventCard({
   nextOccurrenceStartsAt: string | null;
   availability: Availability | null;
 }) {
+  const { t, tOption } = useLanguage();
   return (
     <Link href={`/events/${event.slug}`} className="relative block aspect-square overflow-hidden rounded-2xl">
       {event.heroImageUrl ? (
@@ -37,7 +41,7 @@ export default function EventCard({
             availability.label === "Sold out" ? "bg-error/90 text-bg" : "bg-accent/90 text-bg"
           }`}
         >
-          {availability.label}
+          {tOption(availability.label)}
         </span>
       )}
 
@@ -45,9 +49,9 @@ export default function EventCard({
         <h3 className="font-display line-clamp-2 text-xl leading-tight text-white">{event.title}</h3>
         <div className="mt-1 flex items-center justify-between gap-1.5">
           <p className="truncate text-xs text-white/80">
-            {nextOccurrenceStartsAt ? formatEventDate(nextOccurrenceStartsAt) : "TBC"}
+            {nextOccurrenceStartsAt ? formatEventDate(nextOccurrenceStartsAt) : t("common.datesTbc")}
           </p>
-          <p className="text-accent shrink-0 text-xs font-semibold whitespace-nowrap">{priceBadgeShort(event)}</p>
+          <p className="text-accent shrink-0 text-xs font-semibold whitespace-nowrap">{tOption(priceBadgeShort(event))}</p>
         </div>
       </div>
     </Link>

@@ -2,6 +2,7 @@
 
 import WheelColumn from "./WheelColumn";
 import { MONTH_NAMES, ageFromDob, daysInMonth } from "@/lib/onboarding-data";
+import { useLanguage } from "@/lib/i18n";
 
 export default function DOBPicker({
   day,
@@ -14,9 +15,10 @@ export default function DOBPicker({
   year: number;
   onChange: (next: { day: number; month: number; year: number }) => void;
 }) {
+  const { t, tOption } = useLanguage();
   const maxDay = daysInMonth(month, year);
   const days = Array.from({ length: maxDay }, (_, i) => String(i + 1));
-  const months = MONTH_NAMES;
+  const months = MONTH_NAMES.map(tOption);
   const currentYear = new Date().getFullYear();
   const minYear = currentYear - 100;
   const maxYear = currentYear - 13;
@@ -71,15 +73,10 @@ export default function DOBPicker({
         </div>
       </div>
 
-      <p className="text-ink-dim mt-4 text-center text-sm">
-        You&rsquo;re <span className="text-ink font-semibold">{age}</span> years old. Your age will show
-        on your profile — your full birthdate stays private.
-      </p>
+      <p className="text-ink-dim mt-4 text-center text-sm">{t("join.ageLine", { age })}</p>
 
       {isUnder18 && (
-        <p className="bg-error/10 text-error mt-3 rounded-lg px-4 py-3 text-center text-sm">
-          You need to be 18 or older to join Common Ground. Come back and join us once you turn 18!
-        </p>
+        <p className="bg-error/10 text-error mt-3 rounded-lg px-4 py-3 text-center text-sm">{t("join.under18")}</p>
       )}
     </div>
   );

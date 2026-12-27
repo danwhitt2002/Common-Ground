@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n";
+
 export function SingleChoiceList({
   options,
   selected,
@@ -9,6 +11,7 @@ export function SingleChoiceList({
   selected: string;
   onSelect: (value: string) => void;
 }) {
+  const { tOption } = useLanguage();
   return (
     <div className="flex flex-col gap-2.5">
       {options.map((option) => {
@@ -22,7 +25,7 @@ export function SingleChoiceList({
               isSelected ? "border-accent bg-accent/10 text-ink" : "border-line text-ink-dim"
             }`}
           >
-            {option}
+            {tOption(option)}
           </button>
         );
       })}
@@ -34,16 +37,17 @@ export function MultiChoiceList({
   options,
   selected,
   onToggle,
-  hint = "Choose one or more",
+  hint,
 }: {
   options: readonly string[];
   selected: string[];
   onToggle: (value: string) => void;
   hint?: string;
 }) {
+  const { t, tOption } = useLanguage();
   return (
     <div>
-      <p className="text-ink-dim mb-3 text-sm">{hint}</p>
+      <p className="text-ink-dim mb-3 text-sm">{hint ?? t("join.chooseOneOrMore")}</p>
       <div className="flex flex-col gap-2.5">
         {options.map((option) => {
           const isSelected = selected.includes(option);
@@ -56,7 +60,7 @@ export function MultiChoiceList({
                 isSelected ? "border-accent bg-accent/10 text-ink" : "border-line text-ink-dim"
               }`}
             >
-              {option}
+              {tOption(option)}
             </button>
           );
         })}
@@ -74,6 +78,7 @@ export function TagToggleList({
   selected: string[];
   onToggle: (value: string) => void;
 }) {
+  const { tOption } = useLanguage();
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((option) => {
@@ -87,7 +92,7 @@ export function TagToggleList({
               isSelected ? "border-accent bg-accent/10 text-ink" : "border-line text-ink-dim"
             }`}
           >
-            {option}
+            {tOption(option)}
           </button>
         );
       })}

@@ -1,6 +1,7 @@
 "use client";
 
 import WheelColumn from "./WheelColumn";
+import { useLanguage } from "@/lib/i18n";
 
 export default function SingleWheelPicker({
   items,
@@ -13,6 +14,7 @@ export default function SingleWheelPicker({
   onChange: (index: number) => void;
   ariaLabel: string;
 }) {
+  const { tOption } = useLanguage();
   return (
     <div className="relative">
       <div
@@ -28,7 +30,7 @@ export default function SingleWheelPicker({
         aria-hidden="true"
       />
       <WheelColumn
-        items={items}
+        items={items.map(tOption)}
         selectedIndex={Math.max(selectedIndex, 0)}
         onChange={onChange}
         ariaLabel={ariaLabel}

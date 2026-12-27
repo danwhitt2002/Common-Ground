@@ -4,16 +4,7 @@ import { useState } from "react";
 import TicketQrCode from "@/components/events/TicketQrCode";
 import { CATEGORY_BADGE_CLASSES, CATEGORY_ICONS, formatCents, type Booking, type EventSeries } from "@/lib/events-data";
 import { formatEventDateTime } from "@/lib/format-date";
-
-const STATUS_BADGE: Record<Booking["status"], string | null> = {
-  confirmed: null,
-  pending_payment: "Payment pending",
-  waitlisted: "On waitlist",
-  waitlist_offered: "Spot offered",
-  cancelled: null,
-  checked_in: "You checked in",
-  no_show: null,
-};
+import { useLanguage } from "@/lib/i18n";
 
 export default function TicketCard({
   booking,
@@ -32,7 +23,17 @@ export default function TicketCard({
   onCancel: () => void;
   onAccept: () => void;
 }) {
+  const { t } = useLanguage();
   const [flipped, setFlipped] = useState(false);
+  const STATUS_BADGE: Record<Booking["status"], string | null> = {
+    confirmed: null,
+    pending_payment: t("ticketCard.paymentPending"),
+    waitlisted: t("ticketCard.onWaitlist"),
+    waitlist_offered: t("ticketCard.spotOffered"),
+    cancelled: null,
+    checked_in: t("ticketCard.checkedInBadge"),
+    no_show: null,
+  };
   const badge = STATUS_BADGE[booking.status];
 
   return (
@@ -62,7 +63,7 @@ export default function TicketCard({
           <div className="absolute inset-x-0 bottom-0 p-4">
             <h3 className="font-display text-xl text-white">{event.title}</h3>
             <p className="mt-1 text-xs text-white/70">{formatEventDateTime(occurrence.startsAt)}</p>
-            <p className="text-accent mt-2 text-xs font-semibold">Tap to flip ↻</p>
+            <p className="text-accent mt-2 text-xs font-semibold">{t("ticketCard.tapToFlip")}</p>
           </div>
         </div>
 
@@ -76,14 +77,15 @@ export default function TicketCard({
           <p className="text-ink-dim mt-1 text-sm">{formatEventDateTime(occurrence.startsAt)}</p>
           {event.locationName && <p className="text-ink-dim text-sm">{event.locationName}</p>}
           <p className="text-accent mt-2 text-xs font-semibold">
-            {visits} {visits === 1 ? "visit" : "visits"}
+            {visits} {visits === 1 ? t("ticketCard.visit") : t("ticketCard.visits")}
           </p>
 
           {booking.status === "waitlist_offered" ? (
             <div className="mt-4">
               <p className="text-accent text-sm font-semibold">
-                A spot opened up! Confirm by{" "}
-                {booking.offerExpiresAt ? formatEventDateTime(booking.offerExpiresAt) : "soon"}.
+                {t("ticketCard.spotOpenedUp", {
+                  time: booking.offerExpiresAt ? formatEventDateTime(booking.offerExpiresAt) : t("ticketCard.soon"),
+                })}
               </p>
               <div className="mt-2 flex gap-2">
                 <button
@@ -92,7 +94,7 @@ export default function TicketCard({
                   onClick={onAccept}
                   className="bg-accent text-bg flex-1 rounded-full py-2 text-sm font-semibold disabled:opacity-40"
                 >
-                  Confirm spot
+                  {t("ticketCard.confirmSpot")}
                 </button>
                 <button
                   type="button"
@@ -100,7 +102,7 @@ export default function TicketCard({
                   onClick={onCancel}
                   className="border-line flex-1 rounded-full border py-2 text-sm font-semibold disabled:opacity-40"
                 >
-                  Decline
+                  {t("ticketCard.decline")}
                 </button>
               </div>
             </div>
@@ -109,7 +111,7 @@ export default function TicketCard({
               <TicketQrCode token={booking.qrToken} size={88} />
               <div className="flex-1">
                 {booking.status === "checked_in" ? (
-                  <p className="text-ink-dim text-sm">Checked in — see you there!</p>
+                  <p className="text-ink-dim text-sm">{t("ticketCard.checkedInMessage")}</p>
                 ) : (
                   <button
                     type="button"
@@ -117,7 +119,7 @@ export default function TicketCard({
                     onClick={onCancel}
                     className="border-line rounded-full border px-3 py-2 text-xs font-semibold disabled:opacity-40"
                   >
-                    Cancel booking
+                    {t("ticketCard.cancelBooking")}
                   </button>
                 )}
               </div>
@@ -125,8 +127,9 @@ export default function TicketCard({
           ) : booking.status === "pending_payment" ? (
             <div className="mt-4">
               <p className="text-ink-dim text-sm leading-relaxed">
-                {booking.amountDueCents ? formatCents(booking.amountDueCents) : "Payment"} awaiting confirmation —
-                we’ll activate your QR code once it’s approved.
+                {t("ticketCard.paymentAwaiting", {
+                  amount: booking.amountDueCents ? formatCents(booking.amountDueCents) : t("ticketCard.payment"),
+                })}
               </p>
               <button
                 type="button"
@@ -134,7 +137,7 @@ export default function TicketCard({
                 onClick={onCancel}
                 className="border-line mt-3 rounded-full border px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
-                Cancel booking
+                {t("ticketCard.cancelBooking")}
               </button>
             </div>
           ) : booking.status === "waitlisted" ? (
@@ -144,11 +147,11 @@ export default function TicketCard({
               onClick={onCancel}
               className="border-line mt-4 rounded-full border px-4 py-2 text-sm font-semibold disabled:opacity-40"
             >
-              Leave waitlist
+              {t("ticketCard.leaveWaitlist")}
             </button>
           ) : null}
 
-          <p className="text-ink-dim mt-3 text-xs">Tap to flip back ↻</p>
+          <p className="text-ink-dim mt-3 text-xs">{t("ticketCard.tapToFlipBack")}</p>
         </div>
       </div>
     </div>

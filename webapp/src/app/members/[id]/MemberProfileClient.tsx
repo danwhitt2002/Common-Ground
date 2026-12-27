@@ -5,8 +5,10 @@ import Link from "next/link";
 import { LANGUAGE_LEVEL_LABELS, type LanguageLevel } from "@/lib/onboarding-data";
 import { getCurrentUser, type CurrentUser } from "@/lib/onboarding-client";
 import { getPublicProfile, isMember, type PublicProfile } from "@/lib/events-client";
+import { useLanguage } from "@/lib/i18n";
 
 export default function MemberProfileClient({ userId }: { userId: string }) {
+  const { t, tOption } = useLanguage();
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined);
   const [viewerIsMember, setViewerIsMember] = useState(false);
   const [profile, setProfile] = useState<PublicProfile | null | undefined>(undefined);
@@ -31,19 +33,17 @@ export default function MemberProfileClient({ userId }: { userId: string }) {
     return (
       <div className="px-6 pt-6 pb-12">
         <Link href="/" className="text-ink-dim">
-          ← Back
+          {t("common.back")}
         </Link>
-        <h1 className="font-display mt-4 text-3xl">Members only</h1>
+        <h1 className="font-display mt-4 text-3xl">{t("common.membersOnlyTitle")}</h1>
         <p className="text-ink-dim mt-3 text-base leading-relaxed">
-          {user
-            ? "Become a Grounds Pass member to see other members' profiles."
-            : "Sign up and become a member to see other members' profiles."}
+          {user ? t("memberProfile.becomeGroundsPass") : t("memberProfile.signUpAndBecomeMember")}
         </p>
         <Link
           href={user ? "/membership" : "/join"}
           className="bg-accent text-bg mt-6 block rounded-full py-3 text-center font-semibold"
         >
-          {user ? "Become a member" : "Join Common Ground"}
+          {user ? t("common.becomeMember") : t("common.joinCommonGround")}
         </Link>
       </div>
     );
@@ -55,9 +55,9 @@ export default function MemberProfileClient({ userId }: { userId: string }) {
     return (
       <div className="px-6 pt-6 pb-12">
         <Link href="/" className="text-ink-dim">
-          ← Back
+          {t("common.back")}
         </Link>
-        <p className="text-ink-dim mt-8 text-center">This profile isn&rsquo;t available.</p>
+        <p className="text-ink-dim mt-8 text-center">{t("memberProfile.notAvailable")}</p>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export default function MemberProfileClient({ userId }: { userId: string }) {
           style={{ background: "linear-gradient(to top, var(--bg) 0%, transparent 45%)" }}
         />
         <Link href="/" className="text-ink absolute top-4 left-4 rounded-full bg-black/30 px-3 py-1.5 text-sm">
-          ← Back
+          {t("common.back")}
         </Link>
       </div>
 
@@ -95,7 +95,7 @@ export default function MemberProfileClient({ userId }: { userId: string }) {
           <div className="mt-4 flex flex-wrap gap-2">
             {profile.interests.map((i) => (
               <span key={i} className="border-line rounded-full border px-3 py-1 text-xs">
-                {i}
+                {tOption(i)}
               </span>
             ))}
           </div>
@@ -105,17 +105,17 @@ export default function MemberProfileClient({ userId }: { userId: string }) {
           <div className="mt-4 flex gap-4 text-sm">
             {profile.languageEn && (
               <p className="text-ink-dim">
-                English:{" "}
+                {t("common.languageEnglish")}:{" "}
                 <span className="text-ink font-semibold">
-                  {LANGUAGE_LEVEL_LABELS[profile.languageEn as LanguageLevel]}
+                  {tOption(LANGUAGE_LEVEL_LABELS[profile.languageEn as LanguageLevel])}
                 </span>
               </p>
             )}
             {profile.languagePt && (
               <p className="text-ink-dim">
-                Portuguese:{" "}
+                {t("common.languagePortuguese")}:{" "}
                 <span className="text-ink font-semibold">
-                  {LANGUAGE_LEVEL_LABELS[profile.languagePt as LanguageLevel]}
+                  {tOption(LANGUAGE_LEVEL_LABELS[profile.languagePt as LanguageLevel])}
                 </span>
               </p>
             )}

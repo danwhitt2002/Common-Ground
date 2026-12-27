@@ -1,3 +1,7 @@
+"use client";
+
+import { useLanguage } from "@/lib/i18n";
+
 export default function AttendeePhotoStack({
   count,
   photos,
@@ -7,6 +11,7 @@ export default function AttendeePhotoStack({
   photos: (string | null)[];
   onClick: () => void;
 }) {
+  const { t } = useLanguage();
   if (count === 0) return null;
   const shown = photos.slice(0, 3);
 
@@ -32,7 +37,7 @@ export default function AttendeePhotoStack({
           </div>
         )}
       </div>
-      <span className="text-ink-dim text-sm">{count} going</span>
+      <span className="text-ink-dim text-sm">{t("eventDetail.going", { count })}</span>
     </button>
   );
 }

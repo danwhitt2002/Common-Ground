@@ -12,6 +12,7 @@ import {
   acceptWaitlistOffer,
 } from "@/lib/events-client";
 import { getCurrentUser, type CurrentUser } from "@/lib/onboarding-client";
+import { useLanguage } from "@/lib/i18n";
 
 interface TicketRow {
   booking: Booking;
@@ -21,6 +22,7 @@ interface TicketRow {
 }
 
 export default function TicketsPage() {
+  const { t } = useLanguage();
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined);
   const [rows, setRows] = useState<TicketRow[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -85,10 +87,10 @@ export default function TicketsPage() {
   if (!user) {
     return (
       <div className="px-6 pt-2 pb-12">
-        <h1 className="font-display text-4xl">Tickets</h1>
-        <p className="text-ink-dim mt-4 text-base leading-relaxed">Sign up to see your bookings here.</p>
+        <h1 className="font-display text-4xl">{t("tickets.title")}</h1>
+        <p className="text-ink-dim mt-4 text-base leading-relaxed">{t("tickets.signUpPrompt")}</p>
         <Link href="/join" className="bg-accent text-bg mt-6 block rounded-full py-3 text-center font-semibold">
-          Join Common Ground
+          {t("common.joinCommonGround")}
         </Link>
       </div>
     );
@@ -96,13 +98,13 @@ export default function TicketsPage() {
 
   return (
     <div className="px-6 pt-2 pb-12">
-      <h1 className="font-display text-4xl">Tickets</h1>
+      <h1 className="font-display text-4xl">{t("tickets.title")}</h1>
 
       {rows.length === 0 && (
         <p className="text-ink-dim mt-4 text-base leading-relaxed">
-          No bookings yet —{" "}
+          {t("tickets.noBookingsPrefix")}{" "}
           <Link href="/" className="text-accent font-semibold">
-            browse events →
+            {t("tickets.browseEvents")}
           </Link>
         </p>
       )}

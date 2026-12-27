@@ -30,9 +30,11 @@ import {
   type GuestListEntry,
 } from "@/lib/events-client";
 import { getCurrentUser, type CurrentUser } from "@/lib/onboarding-client";
+import { useLanguage } from "@/lib/i18n";
 
 export default function EventDetailClient({ slug }: { slug: string }) {
   const router = useRouter();
+  const { t, tOption } = useLanguage();
 
   const [event, setEvent] = useState<EventSeries | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -105,9 +107,9 @@ export default function EventDetailClient({ slug }: { slug: string }) {
     return (
       <div className="min-h-dvh px-6">
         <PageHeader />
-        <p className="text-ink-dim mt-8 text-center">Couldn&rsquo;t find that event.</p>
+        <p className="text-ink-dim mt-8 text-center">{t("eventDetail.notFound")}</p>
         <Link href="/" className="text-accent mt-4 block text-center font-semibold">
-          ← Back to Events
+          {t("eventDetail.backToEvents")}
         </Link>
       </div>
     );
@@ -130,7 +132,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
         <PageHeader />
         <div className="px-6">
           <Link href="/" className="text-ink-dim">
-            ← Back
+            {t("common.back")}
           </Link>
           <h1 className="font-display mt-2 text-3xl">{event.title}</h1>
           {selectedOccurrence && (
@@ -138,7 +140,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
           )}
         </div>
         <CheckoutScreen
-          title={`${event.title} ticket`}
+          title={t("eventDetail.ticketSuffix", { title: event.title })}
           amountCents={existingBooking.amountDueCents ?? 0}
           onConfirmPaid={async () => {}}
           onCancel={async () => {
@@ -172,7 +174,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
       });
       setSubmitting(false);
       if (!result.ok) {
-        setActionMessage(result.message ?? "Something went wrong — try again.");
+        setActionMessage(result.message ?? t("eventDetail.genericError"));
         return;
       }
       await load();
@@ -189,14 +191,14 @@ export default function EventDetailClient({ slug }: { slug: string }) {
     });
     setSubmitting(false);
     if (!result.ok) {
-      setActionMessage(result.message ?? "Something went wrong — try again.");
+      setActionMessage(result.message ?? t("eventDetail.genericError"));
       return;
     }
     await load();
     setActionMessage(
       result.booking?.status === "waitlisted"
-        ? "You're on the waitlist — we'll email you if a spot opens up."
-        : "You're in! Find your QR code under Tickets.",
+        ? t("eventDetail.waitlistedMessage")
+        : t("eventDetail.confirmedMessage"),
     );
   }
 
@@ -205,18 +207,18 @@ export default function EventDetailClient({ slug }: { slug: string }) {
     setSubmitting(true);
     await cancelBooking(existingBooking.id);
     setSubmitting(false);
-    setActionMessage("Booking cancelled.");
+    setActionMessage(t("eventDetail.bookingCancelled"));
     await load();
   }
 
   const reserveLabel =
     action.kind === "sign_up_required"
-      ? "Sign up to book"
+      ? t("eventDetail.signUpToBook")
       : action.kind === "members_only_block"
-        ? "Become a member"
+        ? t("common.becomeMember")
         : soldOut
-          ? "Join waitlist"
-          : `Reserve a spot · ${action.label}`;
+          ? t("eventDetail.joinWaitlist")
+          : t("eventDetail.reserveSpot", { label: tOption(action.label) });
 
   return (
     <div className="flex min-h-dvh flex-col pb-28">
@@ -237,7 +239,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
         <span
           className={`mt-4 inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${CATEGORY_BADGE_CLASSES[event.category]}`}
         >
-          {CATEGORY_ICONS[event.category]} {CATEGORY_LABELS[event.category]}
+          {CATEGORY_ICONS[event.category]} {tOption(CATEGORY_LABELS[event.category])}
         </span>
         <h1 className="font-display mt-2 text-3xl">{event.title}</h1>
         {event.subtitle && <p className="text-ink-dim mt-1 text-base">{event.subtitle}</p>}
@@ -261,7 +263,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
 
         <div className="border-line bg-card mt-4 rounded-2xl border p-4">
           <p className="text-base font-semibold">
-            {selectedOccurrence ? formatEventDateTime(selectedOccurrence.startsAt) : "Dates TBC"}
+            {selectedOccurrence ? formatEventDateTime(selectedOccurrence.startsAt) : t("eventDetail.datesTbcFull")}
           </p>
           {event.locationName && (
             <p className="text-ink-dim mt-1 text-sm">
@@ -280,7 +282,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                 availability.label === "Sold out" ? "text-error" : availability.label === "Few spots left" ? "text-accent" : "text-ink-dim"
               }`}
             >
-              {availability.label}
+              {tOption(availability.label)}
             </p>
           )}
           {guestList.length > 0 || (availability?.confirmedCount ?? 0) > 0 ? (
@@ -295,9 +297,13 @@ export default function EventDetailClient({ slug }: { slug: string }) {
         {event.description && <p className="text-ink-dim mt-4 text-base leading-relaxed">{event.description}</p>}
 
         <p className="text-ink-dim mt-4 text-xs leading-relaxed">
-          Free cancellation up to {event.cancellationHours}h before the event
-          {event.accessType === "member_price" ? ` · members get ${event.earlyAccessHours}h early access` : ""}.
-          Two no-shows in a month pauses early booking the following month.
+          {t("eventDetail.cancellationPolicy", {
+            hours: event.cancellationHours,
+            earlyAccess:
+              event.accessType === "member_price"
+                ? t("eventDetail.earlyAccessSuffix", { hours: event.earlyAccessHours })
+                : "",
+          })}
         </p>
 
         {actionMessage && (
@@ -311,10 +317,10 @@ export default function EventDetailClient({ slug }: { slug: string }) {
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm">
                 {existingBooking.status === "waitlisted"
-                  ? `You're #${existingBooking.waitlistPosition} on the waitlist`
+                  ? t("eventDetail.waitlistPosition", { position: existingBooking.waitlistPosition ?? "" })
                   : existingBooking.status === "waitlist_offered"
-                    ? "A spot opened up — check Tickets to confirm"
-                    : "You're booked in"}
+                    ? t("eventDetail.waitlistOfferCheckTickets")
+                    : t("eventDetail.bookedIn")}
               </p>
               <button
                 type="button"
@@ -322,7 +328,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                 disabled={submitting}
                 className="border-line rounded-full border px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
             </div>
           </div>
@@ -334,7 +340,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                   type="button"
                   onClick={() => setSpots((s) => Math.max(1, s - 1))}
                   className="px-3 py-2 text-lg"
-                  aria-label="Decrease"
+                  aria-label={t("eventDetail.decrease")}
                 >
                   −
                 </button>
@@ -343,7 +349,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
                   type="button"
                   onClick={() => setSpots((s) => Math.min(4, s + 1))}
                   className="px-3 py-2 text-lg"
-                  aria-label="Increase"
+                  aria-label={t("eventDetail.increase")}
                 >
                   +
                 </button>
@@ -355,16 +361,16 @@ export default function EventDetailClient({ slug }: { slug: string }) {
               disabled={submitting}
               className="bg-accent text-bg flex-1 rounded-full py-3.5 text-base font-semibold disabled:opacity-40"
             >
-              {submitting ? "Please wait…" : reserveLabel}
+              {submitting ? t("common.pleaseWait") : reserveLabel}
             </button>
           </div>
         )}
       </div>
 
       <BottomSheet open={guestSheetOpen} onClose={() => setGuestSheetOpen(false)}>
-        <h2 className="font-display text-2xl">Who&rsquo;s going</h2>
+        <h2 className="font-display text-2xl">{t("common.whosGoing")}</h2>
         <div className="mt-4 flex flex-col gap-3">
-          {guestList.length === 0 && <p className="text-ink-dim text-sm">No one&rsquo;s booked in yet.</p>}
+          {guestList.length === 0 && <p className="text-ink-dim text-sm">{t("common.noOneBookedYet")}</p>}
           {guestList.map((g) => (
             <Link key={g.userId} href={`/members/${g.userId}`} className="flex items-center gap-3">
               <div className="bg-line flex h-10 w-10 items-center justify-center overflow-hidden rounded-full">
@@ -385,9 +391,9 @@ export default function EventDetailClient({ slug }: { slug: string }) {
       </BottomSheet>
 
       <BottomSheet open={guestPreviewOpen} onClose={() => setGuestPreviewOpen(false)}>
-        <h2 className="font-display text-2xl">Who&rsquo;s going</h2>
+        <h2 className="font-display text-2xl">{t("common.whosGoing")}</h2>
         <div className="mt-4 flex flex-col gap-3">
-          {guestList.length === 0 && <p className="text-ink-dim text-sm">No one&rsquo;s booked in yet.</p>}
+          {guestList.length === 0 && <p className="text-ink-dim text-sm">{t("common.noOneBookedYet")}</p>}
           {guestList.slice(0, 3).map((g) => (
             <div key={g.userId} className="flex items-center gap-3">
               <div className="bg-line flex h-10 w-10 items-center justify-center overflow-hidden rounded-full">
@@ -407,43 +413,39 @@ export default function EventDetailClient({ slug }: { slug: string }) {
         </div>
         {(availability?.confirmedCount ?? 0) > Math.min(3, guestList.length) && (
           <p className="text-ink-dim mt-3 text-sm">
-            +{(availability?.confirmedCount ?? 0) - Math.min(3, guestList.length)} more going — become a member to
-            see everyone.
+            {t("eventDetail.moreGoing", { n: (availability?.confirmedCount ?? 0) - Math.min(3, guestList.length) })}
           </p>
         )}
         <Link
           href="/membership"
           className="bg-accent text-bg mt-4 block rounded-full py-3 text-center text-base font-semibold"
         >
-          Become a member
+          {t("common.becomeMember")}
         </Link>
         <button
           type="button"
           onClick={() => setGuestPreviewOpen(false)}
           className="text-ink-dim mt-2 block w-full py-2 text-center text-sm"
         >
-          Not now
+          {t("common.notNow")}
         </button>
       </BottomSheet>
 
       <BottomSheet open={becomeMemberOpen} onClose={() => setBecomeMemberOpen(false)}>
-        <h2 className="font-display text-2xl">Members only</h2>
-        <p className="text-ink-dim mt-2 text-sm leading-relaxed">
-          This one&rsquo;s for Grounds Pass members. Join to book this and every other members-only event, see full
-          guest lists, and more.
-        </p>
+        <h2 className="font-display text-2xl">{t("common.membersOnlyTitle")}</h2>
+        <p className="text-ink-dim mt-2 text-sm leading-relaxed">{t("eventDetail.membersOnlyBody")}</p>
         <Link
           href="/membership"
           className="bg-accent text-bg mt-4 block rounded-full py-3 text-center text-base font-semibold"
         >
-          Become a member
+          {t("common.becomeMember")}
         </Link>
         <button
           type="button"
           onClick={() => setBecomeMemberOpen(false)}
           className="text-ink-dim mt-2 block w-full py-2 text-center text-sm"
         >
-          Not now
+          {t("common.notNow")}
         </button>
       </BottomSheet>
     </div>
