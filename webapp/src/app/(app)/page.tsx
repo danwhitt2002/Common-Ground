@@ -7,6 +7,7 @@ import EventHeroCard from "@/components/events/EventHeroCard";
 import UpcomingTeaserRow from "@/components/events/UpcomingTeaserRow";
 import { getEvents, getAllBookings, availabilityFor, getGuestList } from "@/lib/events-client";
 import type { EventSeries, Booking } from "@/lib/events-data";
+import { useLanguage } from "@/lib/i18n";
 
 function nextOccurrence(event: EventSeries) {
   const upcoming = event.occurrences
@@ -16,6 +17,7 @@ function nextOccurrence(event: EventSeries) {
 }
 
 export default function EventsPage() {
+  const { t } = useLanguage();
   const [events, setEvents] = useState<EventSeries[] | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [heroPhotos, setHeroPhotos] = useState<(string | null)[]>([]);
@@ -58,10 +60,8 @@ export default function EventsPage() {
 
   return (
     <div className="px-6 pt-2 pb-12">
-      <h1 className="font-display text-4xl">Events</h1>
-      <p className="text-ink-dim mt-2 text-base leading-relaxed">
-        Run clubs, supper clubs, cowork mornings, and parties.
-      </p>
+      <h1 className="font-display text-4xl">{t("events.title")}</h1>
+      <p className="text-ink-dim mt-2 text-base leading-relaxed">{t("events.subtitle")}</p>
 
       {hero && (
         <div className="mt-6">
@@ -76,7 +76,7 @@ export default function EventsPage() {
       )}
 
       <h2 id="all-events" className="font-display mt-8 text-2xl">
-        All events
+        {t("events.allEvents")}
       </h2>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {sorted.map((event) => {
@@ -93,9 +93,9 @@ export default function EventsPage() {
       </div>
 
       <p className="text-ink-dim mt-8 text-center text-sm">
-        Not a member yet?{" "}
+        {t("events.notMemberYet")}{" "}
         <Link href="/join" className="text-accent font-semibold">
-          Join Common Ground →
+          {t("events.joinCta")}
         </Link>
       </p>
     </div>
