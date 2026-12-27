@@ -568,33 +568,14 @@ export default function JoinPage() {
         <StepShell
           step={13}
           totalSteps={TOTAL_STEPS}
-          title="Last thing — your guest list"
-          subtitle="When you book an event, other members can see who's going. Want to be included in that list?"
+          title="Last thing"
+          subtitle="When you book an event, other members can see who's going — that's part of what makes it feel like a real community, not just an app."
           onBack={() => setStep(11)}
           onNext={handleFinalSubmit}
           nextLabel="Join Common Ground"
           nextLoading={submitting}
         >
-          <div className="flex items-center justify-between rounded-xl border border-line px-4 py-3.5">
-            <span className="text-base">Show me on event guest lists</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={data.guestListVisible}
-              onClick={() => update("guestListVisible", !data.guestListVisible)}
-              className={`h-7 w-12 rounded-full p-1 transition-colors ${
-                data.guestListVisible ? "bg-accent" : "bg-line"
-              }`}
-            >
-              <span
-                className={`block h-5 w-5 rounded-full bg-bg transition-transform ${
-                  data.guestListVisible ? "translate-x-5" : "translate-x-0"
-                }`}
-              />
-            </button>
-          </div>
-
-          <div className="mt-4">
+          <div>
             <label className="text-ink-dim mb-1.5 block text-sm">WhatsApp number (optional)</label>
             <input
               type="tel"
