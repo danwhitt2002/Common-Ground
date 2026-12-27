@@ -36,7 +36,6 @@ export const RELIGION_NOT_RELIGIOUS_OPTIONS = [
 export const RELATIONSHIP_STATUS_OPTIONS = [
   "Single",
   "In a relationship",
-  "Married",
   "Ficante (situationship)",
   "Prefer not to say",
 ] as const;
