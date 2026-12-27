@@ -9,7 +9,9 @@ import {
   type LanguageLevel,
 } from "@/lib/onboarding-data";
 import { getCurrentUser, getMyProfile, signOut, type MyProfile } from "@/lib/onboarding-client";
-import { getBookingsForUser, isMember } from "@/lib/events-client";
+import { getBookingsForUser } from "@/lib/events-client";
+import { getCurrentMembership } from "@/lib/membership-client";
+import { isMembershipCurrentlyActive, TIER_LABELS, type Membership } from "@/lib/membership-data";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -18,7 +20,7 @@ export default function ProfilePage() {
   const [daysAgo, setDaysAgo] = useState(0);
   const [age, setAge] = useState<number | null>(null);
   const [eventsBeenTo, setEventsBeenTo] = useState(0);
-  const [member, setMember] = useState(false);
+  const [membership, setMembership] = useState<Membership | null>(null);
 
   const load = useCallback(async () => {
     const user = await getCurrentUser();
@@ -35,9 +37,11 @@ export default function ProfilePage() {
     }
     const bookings = await getBookingsForUser(user.id);
     setEventsBeenTo(bookings.filter((b) => b.status === "checked_in").length);
-    setMember(await isMember(user.id));
+    setMembership(await getCurrentMembership(user.id));
     setLoading(false);
   }, []);
+
+  const member = isMembershipCurrentlyActive(membership);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -142,9 +146,19 @@ export default function ProfilePage() {
         <div className="mt-8 flex flex-col gap-2.5">
           <Link
             href="/membership"
-            className="border-line block rounded-full border px-4 py-3 text-center text-sm font-semibold"
+            className="border-line bg-card flex items-center justify-between rounded-2xl border px-4 py-3.5"
           >
-            Membership
+            <span>
+              <span className="block text-sm font-semibold">
+                {member && membership ? TIER_LABELS[membership.tier] : "Become a member"}
+              </span>
+              <span className="text-ink-dim text-xs">
+                {member ? "Manage your membership" : "Free or member-price entry, early access, and more"}
+              </span>
+            </span>
+            <span className="text-accent text-lg" aria-hidden="true">
+              →
+            </span>
           </Link>
           <button
             type="button"

@@ -57,6 +57,12 @@ export function monthsFromNowDateOnly(months: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+export const TIER_LABELS: Record<MembershipTier, string> = {
+  founding_lifetime: "Founding Member",
+  early: "Grounds Pass — early rate",
+  standard: "Grounds Pass",
+};
+
 export function isMembershipCurrentlyActive(membership: Membership | null): boolean {
   if (!membership) return false;
   if (membership.status !== "active") return false;

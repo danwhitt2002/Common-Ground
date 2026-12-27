@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/", label: "Events", iconMask: "/nav-icons/home.png", iconRatio: 84 / 77 },
   { href: "/tickets", label: "Tickets", iconMask: "/nav-icons/tickets.png", iconRatio: 78 / 74 },
-  { href: "/membership", label: "Membership", iconMask: null },
+  { href: "/profile", label: "Profile", iconMask: null },
 ] as const;
 
 const ICON_HEIGHT = 24;
 
-function MembershipIcon() {
+function ProfileIcon() {
   return (
     <svg
       aria-hidden="true"
@@ -20,15 +20,12 @@ function MembershipIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="2.8"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
-      <circle cx="8.5" cy="11.75" r="2.1" />
-      <path d="M5.5 16.25c0-1.7 1.34-2.85 3-2.85s3 1.15 3 2.85" />
-      <path d="M14.5 9.75h4" />
-      <path d="M14.5 13.25h4" />
+      <circle cx="12" cy="7.75" r="3.65" />
+      <path d="M4.5 19.75c0-3.9 3.35-6.35 7.5-6.35s7.5 2.45 7.5 6.35" />
     </svg>
   );
 }
@@ -76,7 +73,7 @@ export default function BottomNav() {
                   }}
                 />
               ) : (
-                <MembershipIcon />
+                <ProfileIcon />
               )}
             </span>
           </Link>

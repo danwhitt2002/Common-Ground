@@ -14,7 +14,12 @@ import {
   getEarlySpotsRemaining,
   earlyTierIsOpen,
 } from "@/lib/membership-client";
-import { isMembershipCurrentlyActive, type MembershipTierSettings, type Membership } from "@/lib/membership-data";
+import {
+  isMembershipCurrentlyActive,
+  TIER_LABELS,
+  type MembershipTierSettings,
+  type Membership,
+} from "@/lib/membership-data";
 
 const BENEFITS = [
   "Free or member-price entry to every ticketed event",
@@ -31,12 +36,6 @@ const EXAMPLE_PARTNERS = [
   { name: "Example Studio", discount: "Free trial class" },
   { name: "Example Coworking Space", discount: "1 free day pass" },
 ];
-
-const TIER_LABELS: Record<Membership["tier"], string> = {
-  founding_lifetime: "Founding Member",
-  early: "Grounds Pass — early rate",
-  standard: "Grounds Pass",
-};
 
 export default function MembershipPage() {
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined);
