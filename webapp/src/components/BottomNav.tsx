@@ -4,8 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", label: "Events", icon: "📅", mask: "/nav-labels/events.png", ratio: 310 / 81 },
-  { href: "/tickets", label: "Tickets", icon: "🎟️", mask: "/nav-labels/tickets.png", ratio: 339 / 88 },
+  {
+    href: "/",
+    label: "Events",
+    iconMask: "/nav-icons/home.png",
+    iconRatio: 84 / 77,
+    mask: "/nav-labels/events.png",
+    ratio: 310 / 81,
+  },
+  {
+    href: "/tickets",
+    label: "Tickets",
+    iconMask: "/nav-icons/tickets.png",
+    iconRatio: 78 / 74,
+    mask: "/nav-labels/tickets.png",
+    ratio: 339 / 88,
+  },
   {
     href: "/membership",
     label: "Membership",
@@ -17,6 +31,7 @@ const TABS = [
 ] as const;
 
 const LABEL_HEIGHT = 15;
+const ICON_HEIGHT = 20;
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -37,9 +52,28 @@ export default function BottomNav() {
             }`}
             aria-current={isActive ? "page" : undefined}
           >
-            <span className="text-lg leading-none" aria-hidden="true">
-              {tab.icon}
-            </span>
+            {"iconMask" in tab ? (
+              <span
+                aria-hidden="true"
+                className="bg-current"
+                style={{
+                  width: ICON_HEIGHT * tab.iconRatio,
+                  height: ICON_HEIGHT,
+                  maskImage: `url(${tab.iconMask})`,
+                  WebkitMaskImage: `url(${tab.iconMask})`,
+                  maskSize: "contain",
+                  WebkitMaskSize: "contain",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskRepeat: "no-repeat",
+                  maskPosition: "center",
+                  WebkitMaskPosition: "center",
+                }}
+              />
+            ) : (
+              <span className="text-lg leading-none" aria-hidden="true">
+                {tab.icon}
+              </span>
+            )}
             <span
               role="img"
               aria-label={tab.label}
