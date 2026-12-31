@@ -22,6 +22,7 @@ export interface EventOccurrence {
   startsAt: string; // ISO
   endsAt: string | null;
   capacity: number | null; // overrides the event's default capacity when set
+  createdAt: string; // ISO — when this occurrence was published; anchors the members early-access window
 }
 
 export interface EventSeries {
@@ -166,6 +167,7 @@ export function seedEvents(): EventSeries[] {
         startsAt: nextWeekday(6, w, 7),
         endsAt: null,
         capacity: null,
+        createdAt: daysFromNow(-3, 9),
       })),
     },
     {
@@ -193,6 +195,7 @@ export function seedEvents(): EventSeries[] {
           startsAt: nextWeekday(6, 1, 6, 30),
           endsAt: null,
           capacity: null,
+          createdAt: daysFromNow(-3, 9),
         },
       ],
     },
@@ -220,6 +223,7 @@ export function seedEvents(): EventSeries[] {
         startsAt: nextWeekday(4, w, 10),
         endsAt: null,
         capacity: null,
+        createdAt: daysFromNow(-3, 9),
       })),
     },
     {
@@ -247,6 +251,7 @@ export function seedEvents(): EventSeries[] {
           startsAt: daysFromNow(5, 19),
           endsAt: null,
           capacity: null,
+          createdAt: daysFromNow(-3, 9),
         },
       ],
     },
@@ -275,6 +280,7 @@ export function seedEvents(): EventSeries[] {
           startsAt: daysFromNow(9, 21),
           endsAt: null,
           capacity: null,
+          createdAt: daysFromNow(-3, 9),
         },
       ],
     },
@@ -303,6 +309,7 @@ export function seedEvents(): EventSeries[] {
           startsAt: daysFromNow(14, 20),
           endsAt: null,
           capacity: null,
+          createdAt: daysFromNow(-3, 9),
         },
       ],
     },
@@ -330,6 +337,7 @@ export function seedEvents(): EventSeries[] {
         startsAt: nextWeekday(2, w, 18),
         endsAt: null,
         capacity: null,
+        createdAt: daysFromNow(-3, 9),
       })),
     },
     {
@@ -356,6 +364,7 @@ export function seedEvents(): EventSeries[] {
         startsAt: nextWeekday(2, w, 19),
         endsAt: null,
         capacity: null,
+        createdAt: daysFromNow(-3, 9),
       })),
     },
   ];

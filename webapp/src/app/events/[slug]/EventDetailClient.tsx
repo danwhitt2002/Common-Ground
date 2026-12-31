@@ -27,9 +27,12 @@ import {
   cancelBooking,
   getGuestList,
   isMember,
+  publicBookingOpensAt,
+  canBookNow,
   type GuestListEntry,
 } from "@/lib/events-client";
 import { getCurrentUser, type CurrentUser } from "@/lib/onboarding-client";
+import { getMembershipTierSettings } from "@/lib/membership-client";
 import { useLanguage } from "@/lib/i18n";
 
 export default function EventDetailClient({ slug }: { slug: string }) {
@@ -40,6 +43,8 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [viewerIsMember, setViewerIsMember] = useState(false);
+  const [earlyAccessEnabled, setEarlyAccessEnabled] = useState(false);
+  const [now, setNow] = useState(0);
   const [selectedOccurrenceId, setSelectedOccurrenceId] = useState<string | null>(null);
   const [spots, setSpots] = useState(1);
   const [guestList, setGuestList] = useState<GuestListEntry[]>([]);
@@ -70,6 +75,8 @@ export default function EventDetailClient({ slug }: { slug: string }) {
     const currentUser = await getCurrentUser();
     setUser(currentUser);
     if (currentUser) setViewerIsMember(await isMember(currentUser.id));
+    setEarlyAccessEnabled((await getMembershipTierSettings()).earlyAccessEnabled);
+    setNow(Date.now());
 
     const upcoming = ev.occurrences
       .filter((o) => new Date(o.startsAt).getTime() > Date.now())
@@ -125,6 +132,14 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   const hasVisitedBefore = user ? hasVisitedSeries(user.id, event.id, bookings, [event]) : false;
   const action = resolveBookingAction(event, Boolean(user), viewerIsMember, hasVisitedBefore);
   const soldOut = Boolean(availability && availability.remaining <= 0);
+  const earlyAccessLocked = Boolean(
+    selectedOccurrence &&
+      (action.kind === "free_rsvp" || action.kind === "paid_stub") &&
+      !canBookNow(event, selectedOccurrence, { isMember: viewerIsMember, earlyAccessEnabled, now: new Date(now) }),
+  );
+  const earlyAccessHoursRemaining = selectedOccurrence
+    ? Math.max(1, Math.ceil((publicBookingOpensAt(event, selectedOccurrence).getTime() - now) / 3_600_000))
+    : 0;
 
   if (existingBooking?.status === "pending_payment") {
     return (
@@ -154,6 +169,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
   }
 
   async function handleReserve() {
+    if (earlyAccessLocked) return;
     if (action.kind === "sign_up_required") {
       router.push("/join");
       return;
@@ -216,9 +232,11 @@ export default function EventDetailClient({ slug }: { slug: string }) {
       ? t("eventDetail.signUpToBook")
       : action.kind === "members_only_block"
         ? t("common.becomeMember")
-        : soldOut
-          ? t("eventDetail.joinWaitlist")
-          : t("eventDetail.reserveSpot", { label: tOption(action.label) });
+        : earlyAccessLocked
+          ? t("eventDetail.earlyAccessOpensIn", { hours: earlyAccessHoursRemaining })
+          : soldOut
+            ? t("eventDetail.joinWaitlist")
+            : t("eventDetail.reserveSpot", { label: tOption(action.label) });
 
   return (
     <div className="flex min-h-dvh flex-col pb-28">
@@ -279,10 +297,16 @@ export default function EventDetailClient({ slug }: { slug: string }) {
           {availability && (
             <p
               className={`mt-2 text-sm font-semibold ${
-                availability.label === "Sold out" ? "text-error" : availability.label === "Few spots left" ? "text-accent" : "text-ink-dim"
+                availability.kind === "soldOut" ? "text-error" : availability.kind === "low" ? "text-accent" : "text-ink-dim"
               }`}
             >
-              {tOption(availability.label)}
+              {availability.kind === "soldOut"
+                ? t("common.soldOutWaitlist")
+                : availability.kind === "low"
+                  ? availability.remaining === 1
+                    ? t("common.spotsLeftOne")
+                    : t("common.spotsLeftMany", { count: availability.remaining })
+                  : t("common.available")}
             </p>
           )}
           {guestList.length > 0 || (availability?.confirmedCount ?? 0) > 0 ? (
@@ -300,7 +324,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
           {t("eventDetail.cancellationPolicy", {
             hours: event.cancellationHours,
             earlyAccess:
-              event.accessType === "member_price"
+              earlyAccessEnabled && event.accessType === "member_price"
                 ? t("eventDetail.earlyAccessSuffix", { hours: event.earlyAccessHours })
                 : "",
           })}
@@ -358,7 +382,7 @@ export default function EventDetailClient({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={handleReserve}
-              disabled={submitting}
+              disabled={submitting || earlyAccessLocked}
               className="bg-accent text-bg flex-1 rounded-full py-3.5 text-base font-semibold disabled:opacity-40"
             >
               {submitting ? t("common.pleaseWait") : reserveLabel}

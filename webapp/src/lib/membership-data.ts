@@ -27,6 +27,10 @@ export interface MembershipTierSettings {
   standardPriceCents: number;
   // Fixed — do not change once any Founding Member has bought in at this price.
   foundingLifetimePriceCents: number;
+  // Global switch for members' early-access booking window (see
+  // EventSeries.earlyAccessHours). Off at launch — flip on once there's
+  // an actual base of members for "early" to mean anything.
+  earlyAccessEnabled: boolean;
 }
 
 export const DEFAULT_MEMBERSHIP_TIER_SETTINGS: MembershipTierSettings = {
@@ -35,6 +39,7 @@ export const DEFAULT_MEMBERSHIP_TIER_SETTINGS: MembershipTierSettings = {
   earlyPriceCents: 10000,
   standardPriceCents: 13000,
   foundingLifetimePriceCents: 69900,
+  earlyAccessEnabled: false,
 };
 
 // Placeholder payment details — no real Pix key, Wise handle, or Revolut tag

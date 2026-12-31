@@ -27,7 +27,14 @@ import {
   setAdminDemo,
   type AdminProfileRow,
 } from "@/lib/events-client";
-import { getPendingMemberships, confirmMembership, type PendingMembershipRow } from "@/lib/membership-client";
+import {
+  getPendingMemberships,
+  confirmMembership,
+  getMembershipTierSettings,
+  updateMembershipTierSettings,
+  type PendingMembershipRow,
+} from "@/lib/membership-client";
+import { type MembershipTierSettings } from "@/lib/membership-data";
 import { getCurrentUser, isSupabaseConfigured } from "@/lib/onboarding-client";
 
 const MEMBERSHIP_TIER_LABELS: Record<string, string> = {
@@ -53,21 +60,24 @@ export default function AdminPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [profiles, setProfiles] = useState<AdminProfileRow[]>([]);
   const [pendingMemberships, setPendingMemberships] = useState<PendingMembershipRow[]>([]);
+  const [tierSettings, setTierSettings] = useState<MembershipTierSettings | null>(null);
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [checkInCode, setCheckInCode] = useState("");
   const [checkInMessage, setCheckInMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [e, b, p, pm] = await Promise.all([
+    const [e, b, p, pm, ts] = await Promise.all([
       getEvents(),
       getAllBookings(),
       getAllProfilesForAdmin(),
       getPendingMemberships(),
+      getMembershipTierSettings(),
     ]);
     setEvents(e);
     setBookings(b);
     setProfiles(p);
     setPendingMemberships(pm);
+    setTierSettings(ts);
   }, []);
 
   useEffect(() => {
@@ -171,6 +181,35 @@ export default function AdminPage() {
           </button>
         </div>
         {checkInMessage && <p className="text-accent mt-2 text-sm">{checkInMessage}</p>}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-display text-2xl">Settings</h2>
+        <div className="border-line bg-card mt-3 flex items-center justify-between gap-3 rounded-xl border p-4">
+          <div>
+            <p className="text-sm font-semibold">Members&apos; early access</p>
+            <p className="text-ink-dim mt-0.5 text-xs">
+              When on, members can book each event before everyone else (set per-event, 48h by
+              default). Off at launch — turn on once there&apos;s an actual base of members for
+              &quot;early&quot; to mean anything.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!tierSettings}
+            onClick={async () => {
+              if (!tierSettings) return;
+              const next = { ...tierSettings, earlyAccessEnabled: !tierSettings.earlyAccessEnabled };
+              setTierSettings(next);
+              await updateMembershipTierSettings(next);
+            }}
+            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
+              tierSettings?.earlyAccessEnabled ? "bg-accent text-bg" : "border-line border"
+            }`}
+          >
+            {tierSettings?.earlyAccessEnabled ? "On" : "Off"}
+          </button>
+        </div>
       </section>
 
       <PendingPaymentsSection

@@ -65,6 +65,7 @@ export async function getMembershipTierSettings(): Promise<MembershipTierSetting
     earlyPriceCents: data.early_price_cents as number,
     standardPriceCents: data.standard_price_cents as number,
     foundingLifetimePriceCents: data.founding_lifetime_price_cents as number,
+    earlyAccessEnabled: Boolean(data.early_access_enabled),
   };
 }
 
@@ -82,6 +83,7 @@ export async function updateMembershipTierSettings(settings: MembershipTierSetti
       early_price_cents: settings.earlyPriceCents,
       standard_price_cents: settings.standardPriceCents,
       founding_lifetime_price_cents: settings.foundingLifetimePriceCents,
+      early_access_enabled: settings.earlyAccessEnabled,
     })
     .eq("id", true);
   return { ok: !error };

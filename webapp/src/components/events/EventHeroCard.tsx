@@ -21,7 +21,15 @@ export default function EventHeroCard({
   attendeePhotos: (string | null)[];
 }) {
   const router = useRouter();
-  const { t, tOption } = useLanguage();
+  const { t } = useLanguage();
+  const availabilityText =
+    availability.kind === "soldOut"
+      ? t("common.soldOutWaitlist")
+      : availability.kind === "low"
+        ? availability.remaining === 1
+          ? t("common.spotsLeftOne")
+          : t("common.spotsLeftMany", { count: availability.remaining })
+        : t("common.available");
   return (
     <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
       <div
@@ -37,10 +45,10 @@ export default function EventHeroCard({
 
       <span
         className={`absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold ${
-          availability.label === "Sold out" ? "bg-error/90 text-bg" : "bg-ink/90 text-bg"
+          availability.kind === "soldOut" ? "bg-error/90 text-bg" : "bg-ink/90 text-bg"
         }`}
       >
-        {tOption(availability.label)}
+        {availabilityText}
       </span>
 
       <div className="absolute inset-x-0 bottom-0 p-4">

@@ -106,6 +106,7 @@ function rowToEvent(e: Record<string, unknown>, occRows: Record<string, unknown>
       startsAt: o.starts_at as string,
       endsAt: (o.ends_at as string) ?? null,
       capacity: (o.capacity as number) ?? null,
+      createdAt: o.created_at as string,
     })),
   };
 }
@@ -114,8 +115,37 @@ export function effectiveCapacity(event: EventSeries, occurrence: EventOccurrenc
   return occurrence.capacity ?? event.capacity;
 }
 
-export type Availability = { confirmedCount: number; capacity: number; remaining: number; label: string };
+// When public (non-member) booking opens for this occurrence, if members'
+// early access is switched on. Members can always book right away.
+export function publicBookingOpensAt(event: EventSeries, occurrence: EventOccurrence): Date {
+  const opensAt = new Date(occurrence.createdAt);
+  opensAt.setHours(opensAt.getHours() + event.earlyAccessHours);
+  return opensAt;
+}
 
+export function canBookNow(
+  event: EventSeries,
+  occurrence: EventOccurrence,
+  opts: { isMember: boolean; earlyAccessEnabled: boolean; now?: Date },
+): boolean {
+  if (!opts.earlyAccessEnabled || opts.isMember) return true;
+  const now = opts.now ?? new Date();
+  return now >= publicBookingOpensAt(event, occurrence);
+}
+
+export type AvailabilityKind = "available" | "low" | "soldOut";
+
+export type Availability = {
+  confirmedCount: number;
+  capacity: number;
+  remaining: number;
+  label: string;
+  kind: AvailabilityKind;
+};
+
+// "Low" kicks in at <=5 spots left, or under 20% remaining for larger
+// events (capacity > 25) — so a 100-person event still reads as "low" at
+// a meaningful number of spots, not just the last 5.
 export function availabilityFor(
   event: EventSeries,
   occurrence: EventOccurrence,
@@ -128,10 +158,19 @@ export function availabilityFor(
       (b.status === "confirmed" || b.status === "checked_in" || b.status === "pending_payment"),
   ).length;
   const remaining = capacity - confirmedCount;
+  const isLow =
+    remaining > 0 && (capacity > 25 ? remaining < capacity * 0.2 : remaining <= 5);
+
+  let kind: AvailabilityKind = "available";
   let label = "Available";
-  if (remaining <= 0) label = "Sold out";
-  else if (remaining <= 3) label = "Few spots left";
-  return { confirmedCount, capacity, remaining, label };
+  if (remaining <= 0) {
+    kind = "soldOut";
+    label = "Sold out · Join waitlist";
+  } else if (isLow) {
+    kind = "low";
+    label = `Only ${remaining} spot${remaining === 1 ? "" : "s"} left`;
+  }
+  return { confirmedCount, capacity, remaining, label, kind };
 }
 
 export async function getAllBookings(): Promise<Booking[]> {
@@ -473,6 +512,7 @@ export async function createEvent(event: Omit<EventSeries, "id" | "occurrences">
         startsAt,
         endsAt: null,
         capacity: null,
+        createdAt: new Date().toISOString(),
       })),
     };
     events.push(newEvent);

@@ -17,6 +17,14 @@ export default function EventCard({
   availability: Availability | null;
 }) {
   const { t, tOption } = useLanguage();
+  const availabilityText =
+    availability?.kind === "soldOut"
+      ? t("common.soldOutWaitlist")
+      : availability?.kind === "low"
+        ? availability.remaining === 1
+          ? t("common.spotsLeftOne")
+          : t("common.spotsLeftMany", { count: availability.remaining })
+        : null;
   return (
     <Link href={`/events/${event.slug}`} className="relative block aspect-square overflow-hidden rounded-2xl">
       {event.heroImageUrl ? (
@@ -35,13 +43,13 @@ export default function EventCard({
         style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.05) 55%, transparent 75%)" }}
       />
 
-      {availability && availability.label !== "Available" && (
+      {availabilityText && (
         <span
           className={`absolute top-2.5 right-2.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-            availability.label === "Sold out" ? "bg-error/90 text-bg" : "bg-accent/90 text-bg"
+            availability?.kind === "soldOut" ? "bg-error/90 text-bg" : "bg-accent/90 text-bg"
           }`}
         >
-          {tOption(availability.label)}
+          {availabilityText}
         </span>
       )}
 
