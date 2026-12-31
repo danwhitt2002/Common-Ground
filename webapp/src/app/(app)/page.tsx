@@ -71,7 +71,7 @@ export default function EventsPage() {
             availability={availabilityFor(hero.event, hero.occ, bookings)}
             attendeePhotos={heroPhotos}
           />
-          <UpcomingTeaserRow events={teased.map((t) => t.event)} />
+          <UpcomingTeaserRow events={teased.map((t) => ({ event: t.event, occurrence: t.occ }))} />
         </div>
       )}
 
